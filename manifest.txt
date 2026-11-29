@@ -12,6 +12,7 @@ assets/img/logo-corazon.png
 assets/img/logo-marca.png
 assets/img/recepcion.jpg
 assets/img/recepcion.webp
+assets/img/sala-ecocardiografia-800.webp
 assets/img/sala-ecocardiografia.jpg
 assets/img/sala-ecocardiografia.webp
 assets/img/v-consulta.jpg
@@ -25,6 +26,7 @@ assets/img/v-esfuerzo.webp
 assets/img/v-letrero.jpg
 assets/img/v-letrero.webp
 assets/js/sitio.js
+aviso-de-cookies/index.html
 cardiologo-medellin/index.html
 chequeo-ejecutivo-cardiovascular-medellin/index.html
 dr-nestor-ricardo-duarte-suarez/index.html
@@ -35,7 +37,10 @@ ee8c76129b0867a01def5baa5347ea1e.txt
 electrocardiograma-medellin/index.html
 holter-medellin/index.html
 index.html
+llms.txt
 mapa-presion-arterial-medellin/index.html
+politica-de-datos/index.html
 prueba-de-esfuerzo-medellin/index.html
 robots.txt
 sitemap.xml
+terminos-de-uso/index.html
