@@ -20,6 +20,27 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
   }
 
+  /* Medición de contactos (Tag Manager / GA4): cada clic de contacto deja un evento en el dataLayer.
+     Eventos: clic_whatsapp, clic_telefono, clic_doctoralia, clic_correo, clic_como_llegar, formulario_cita.
+     Parámetros: ubicacion (sección de la página o "flotante") y pagina (ruta). */
+  window.dataLayer = window.dataLayer || [];
+  var medir = function (ev, el, extra) {
+    var sec = el && el.closest ? el.closest('[id]') : null;
+    var d = { event: ev, ubicacion: el && el.classList && el.classList.contains('wa-float') ? 'flotante' : (sec ? sec.id : 'pagina'), pagina: location.pathname };
+    if (extra) for (var k in extra) d[k] = extra[k];
+    window.dataLayer.push(d);
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var h = a.getAttribute('href');
+    if (/wa\.me|whatsapp/i.test(h)) medir('clic_whatsapp', a);
+    else if (/^tel:/i.test(h)) medir('clic_telefono', a);
+    else if (/doctoralia\./i.test(h)) medir('clic_doctoralia', a);
+    else if (/^mailto:/i.test(h)) medir('clic_correo', a);
+    else if (/maps\.google|google\.[a-z.]+\/maps|waze\.com/i.test(h)) medir('clic_como_llegar', a, { destino: /waze/i.test(h) ? 'waze' : 'google_maps' });
+  }, true);
+
   /* Encabezado */
   var top = document.querySelector('header.top');
   var onScroll = function () { if (top) top.classList.toggle('scrolled', window.scrollY > 8); };
@@ -103,6 +124,7 @@
     var txt = 'Hola, soy ' + v('f-nombre') + '. Quisiera una cita de ' + v('f-servicio') + ' (' + v('f-cobertura') + '), preferiblemente en la ' + v('f-franja').toLowerCase() + '.' + (v('f-msg') ? ' ' + v('f-msg') : '');
     document.getElementById('ok-name').textContent = v('f-nombre').split(' ')[0];
     document.getElementById('ok-wa').href = 'https://wa.me/573187984545?text=' + encodeURIComponent(txt);
+    medir('formulario_cita', f, { servicio: v('f-servicio'), cobertura: v('f-cobertura') });
     var box = document.getElementById('ok');
     box.hidden = false;
     box.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });

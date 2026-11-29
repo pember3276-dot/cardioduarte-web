@@ -25,7 +25,7 @@ h3{font-weight:500;font-size:1.2rem;letter-spacing:-.01em}
 .sec-alt{background:var(--white)}
 
 /* chip con asterisco */
-.chip{display:inline-flex;align-items:center;gap:8px;font:600 .72rem/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--navy);background:var(--white);border:1px solid var(--line);padding:8px 12px;border-radius:999px;justify-self:start}
+.chip{display:inline-flex;align-items:center;gap:8px;font:600 .76rem/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--navy);background:var(--white);border:1px solid var(--line);padding:8px 12px;border-radius:999px;justify-self:start}
 .chip svg{color:var(--navy)}
 .chip-l{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff}
 .chip-l svg{color:var(--teal-l)}
@@ -287,6 +287,9 @@ blockquote{margin:0;font:400 1.25rem/1.45 var(--fd);color:var(--head);padding-le
 .fcols a:hover{color:#fff}
 .foot .politica{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);color:#fff}
 .foot .tag{background:rgba(255,255,255,.14);color:#fff}
+.foot .legales{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;gap:10px 28px;font-size:.9rem}
+.foot .legales a{text-decoration:none;color:#fff}
+.foot .legales a:hover{text-decoration:underline}
 .giant{font:600 clamp(2.6rem,11.2vw,10rem)/.9 var(--fd);letter-spacing:-.04em;color:var(--teal);opacity:.9;text-align:center;margin:40px 0 18px;white-space:nowrap}
 .legal{font-size:.82rem}
 @media (max-width:860px){.fcols{grid-template-columns:1fr 1fr}}
@@ -344,3 +347,14 @@ blockquote{margin:0;font:400 1.25rem/1.45 var(--fd);color:var(--head);padding-le
 .li-foot{color:#fff}
 .li-link:hover,.li-foot:hover{text-decoration:underline}
 @media (max-width:560px){.mapa{aspect-ratio:4/3.4}}
+
+/* Páginas legales */
+.legal-doc{max-width:760px;margin-inline:auto}
+.legal-doc h1{font:600 clamp(2rem,5vw,3rem)/1.08 var(--fd);letter-spacing:-.03em;color:var(--head);margin:14px 0 10px}
+.legal-doc h2{font:600 1.3rem/1.25 var(--fd);color:var(--head);margin:34px 0 10px}
+.legal-doc p,.legal-doc li{color:var(--ink);line-height:1.65}
+.legal-doc ul{padding-left:1.2em;display:grid;gap:6px}
+.legal-doc .upd{font-size:.9rem;color:var(--muted);margin-bottom:22px}
+
+/* Móvil: el botón flotante de WhatsApp no tapa el texto del inicio */
+@media (max-width:560px){.avatars{padding-right:60px;flex-wrap:wrap}}

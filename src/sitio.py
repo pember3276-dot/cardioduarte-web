@@ -14,57 +14,58 @@ import p1
 from p1 import chip, btn, PLUS, FONTS, reserva_online
 
 ROOT = Path(__file__).resolve().parent.parent
-HOY = "2026-11-25"
+import datetime
+HOY = datetime.date.today().isoformat()   # fecha del build (sitemap)
 
 # ---------------------------------------------------------------- palabras clave
 # título del servicio -> (H1, <title>, descripción, introducción, foto, posición, preparación)
 KW = {
     "Consulta de cardiología": (
         "Cardiólogo en Medellín: consulta de cardiología",
-        "Cardiólogo en Medellín · Consulta de cardiología en la Av. El Poblado | CARDIODUARTE",
-        "Consulta con cardiólogo en Medellín (Av. El Poblado, San Diego) con el Dr. Néstor Ricardo Duarte Suárez. Valoración del corazón para dolor en el pecho, palpitaciones o presión alta. Particular, póliza y prepagada.",
+        "Cardiólogo en Medellín, Av. El Poblado | CARDIODUARTE",
+        "Cardiólogo en Medellín (Av. El Poblado, San Diego): valoración por dolor en el pecho, palpitaciones o presión alta. Particular, póliza y prepagada.",
         "Le atiende directamente el cardiólogo, con tiempo para escucharle, examinarle y explicarle qué tiene su corazón y qué hacer.",
         "v-consulta", "50% 78%", None),
     "Ecocardiograma transtorácico": (
         "Ecocardiograma en Medellín",
-        "Ecocardiograma en Medellín · Ecocardiograma transtorácico en la Av. El Poblado | CARDIODUARTE",
-        "Ecocardiograma transtorácico en Medellín, realizado e interpretado por cardiólogo ecocardiografista. Sin dolor y sin radiación. Avenida El Poblado, sector San Diego, Torre Médica Metropolitan Salud.",
+        "Ecocardiograma en Medellín, Av. El Poblado | CARDIODUARTE",
+        "Ecocardiograma transtorácico en Medellín, hecho e interpretado por cardiólogo ecocardiografista. Sin dolor ni radiación. Av. El Poblado, sector San Diego.",
         "El ecocardiograma lo hace y lo interpreta el mismo cardiólogo ecocardiografista, y le explica el resultado.",
         "v-ecografo", "50% 55%", 0),
     "Ecocardiograma de estrés con ejercicio": (
         "Ecocardiograma de estrés con ejercicio en Medellín",
-        "Ecocardiograma de estrés con ejercicio en Medellín | CARDIODUARTE",
-        "Ecocardiograma de estrés con ejercicio en Medellín (Av. El Poblado, San Diego): evalúa cómo responde el corazón al esfuerzo. Realizado por cardiólogo ecocardiografista.",
+        "Eco de estrés con ejercicio en Medellín | CARDIODUARTE",
+        "Ecocardiograma de estrés con ejercicio en Medellín (Av. El Poblado, San Diego): cómo responde el corazón al esfuerzo, con cardiólogo ecocardiografista.",
         "Un ecocardiograma antes y después del ejercicio en banda, con el especialista presente durante todo el examen.",
         "sala-ecocardiografia", "30% 50%", 1),
     "Ecocardiograma de estrés farmacológico": (
         "Ecocardiograma de estrés farmacológico en Medellín",
-        "Ecocardiograma de estrés farmacológico en Medellín | CARDIODUARTE",
-        "Ecocardiograma de estrés farmacológico en Medellín para pacientes que no pueden hacer ejercicio. Bajo vigilancia continua del cardiólogo, sobre la Avenida El Poblado (San Diego).",
+        "Eco de estrés farmacológico en Medellín | CARDIODUARTE",
+        "Ecocardiograma de estrés farmacológico en Medellín para quien no puede hacer ejercicio, con vigilancia continua del cardiólogo. Av. El Poblado, San Diego.",
         "Para quien no puede caminar en banda: el esfuerzo se simula con un medicamento, con vigilancia continua del especialista.",
         "sala-ecocardiografia", "60% 50%", 1),
     "Electrocardiograma": (
         "Electrocardiograma en Medellín",
-        "Electrocardiograma en Medellín · EKG en la Av. El Poblado | CARDIODUARTE",
-        "Electrocardiograma (EKG) en Medellín, sobre la Avenida El Poblado (San Diego). Registro de la actividad eléctrica del corazón en pocos minutos, interpretado por cardiólogo.",
+        "Electrocardiograma (EKG) en Medellín | CARDIODUARTE",
+        "Electrocardiograma (EKG) en Medellín, Av. El Poblado (San Diego): la actividad eléctrica del corazón en pocos minutos, interpretada por cardiólogo.",
         "Un examen rápido y sencillo, interpretado por el cardiólogo.",
         "v-cuadros", "50% 50%", 2),
     "Prueba de esfuerzo": (
         "Prueba de esfuerzo en Medellín",
-        "Prueba de esfuerzo en Medellín · Ergometría en la Av. El Poblado | CARDIODUARTE",
-        "Prueba de esfuerzo en Medellín (Av. El Poblado, San Diego): electrocardiograma mientras camina en banda para medir su capacidad física y la respuesta del corazón.",
+        "Prueba de esfuerzo (ergometría) en Medellín | CARDIODUARTE",
+        "Prueba de esfuerzo en Medellín (Av. El Poblado, San Diego): electrocardiograma en banda para medir su capacidad física y la respuesta del corazón.",
         "Mide cómo responde su corazón al ejercicio, con el cardiólogo a su lado durante toda la prueba.",
         "v-esfuerzo", "50% 50%", 1),
     "Holter de ritmo (24 a 48 h)": (
         "Holter en Medellín (24 a 48 horas)",
-        "Holter en Medellín · Holter de ritmo 24 a 48 horas | CARDIODUARTE",
+        "Holter 24 a 48 horas en Medellín | CARDIODUARTE",
         "Holter de ritmo cardíaco de 24 a 48 horas en Medellín (Av. El Poblado, San Diego), para estudiar palpitaciones, mareos o desmayos. Lectura por cardiólogo.",
         "Estudio del ritmo del corazón durante 24 a 48 horas, con lectura e informe del cardiólogo.",
         "v-consulta", "50% 70%", 3),
     "Monitoreo de presión arterial (MAPA)": (
         "MAPA en Medellín: monitoreo de presión arterial de 24 horas",
-        "MAPA en Medellín · Monitoreo de presión arterial 24 horas | CARDIODUARTE",
-        "MAPA (monitoreo ambulatorio de presión arterial de 24 horas) en Medellín, sobre la Avenida El Poblado (San Diego). Diagnóstico preciso de la hipertensión, con lectura por cardiólogo.",
+        "MAPA: presión arterial 24 h en Medellín | CARDIODUARTE",
+        "MAPA (presión arterial de 24 horas) en Medellín, Av. El Poblado (San Diego). Diagnóstico preciso de la hipertensión, con lectura por cardiólogo.",
         "Su presión arterial medida durante 24 horas, en su rutina diaria, para un diagnóstico preciso.",
         "recepcion", "50% 30%", 4),
 }
@@ -194,10 +195,17 @@ def org():
         "telephone": "+57 318 798 4545", "email": MAIL, "medicalSpecialty": "Cardiovascular",
         "priceRange": "$$", "areaServed": {"@type": "City", "name": "Medellín"},
         "address": {"@type": "PostalAddress", "streetAddress": f"{DIR2}, {DIR1}", "addressLocality": "Medellín",
-                    "addressRegion": "Antioquia", "addressCountry": "CO"},
+                    "addressRegion": "Antioquia", "postalCode": datos.CP, "addressCountry": "CO"},
         "hasMap": datos.MAPS.replace("&amp;", "&"),
         "geo": {"@type": "GeoCoordinates", "latitude": datos.LAT, "longitude": datos.LNG},
-        "sameAs": ["https://wa.me/573187984545"],
+        "openingHoursSpecification": [{"@type": "OpeningHoursSpecification",
+                                       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                                       "opens": "07:00", "closes": "17:00"}],
+        "contactPoint": {"@type": "ContactPoint", "contactType": "citas", "telephone": "+57 318 798 4545",
+                         "email": MAIL, "availableLanguage": "es"},
+        "paymentAccepted": "Efectivo, transferencia, pólizas y medicina prepagada",
+        "employee": {"@id": f"{SITE}/#doctor"},
+        "sameAs": [u for u in (datos.MAPS.replace("&amp;", "&"), datos.DOCTORALIA, datos.LINKEDIN) if u],
     }
 
 
@@ -206,7 +214,7 @@ def doctor_ld():
             "medicalSpecialty": "Cardiovascular", "image": f"{SITE}/assets/img/dr-duarte.jpg",
             "url": f"{SITE}/{DOC_SLUG}/", "worksFor": {"@id": f"{SITE}/#clinica"},
             "address": org()["address"], "telephone": "+57 318 798 4545",
-            **({"sameAs": [datos.LINKEDIN]} if datos.LINKEDIN else {})}
+            "sameAs": [u for u in (datos.LINKEDIN, datos.DOCTORALIA) if u]}
 
 
 def crumbs_ld(name, path):
@@ -227,9 +235,9 @@ def portada():
     datos.R = ""
     datos.META = {
         "path": "", "img": "dr-duarte",
-        "title": "Cardiólogo en Medellín · Ecocardiograma, Holter y MAPA | CARDIODUARTE",
-        "desc": ("CARDIODUARTE: cardiólogo ecocardiografista en la Avenida El Poblado, sector San Diego, Medellín. Consulta de cardiología, ecocardiograma, "
-                 "eco estrés, prueba de esfuerzo, Holter, MAPA y Chequeo Ejecutivo Cardiovascular con el Dr. Néstor Ricardo Duarte Suárez."),
+        "title": "Cardiólogo en Medellín y Ecocardiograma | CARDIODUARTE",
+        "desc": ("Dr. Néstor Ricardo Duarte Suárez, cardiólogo ecocardiografista en la Av. El Poblado, San Diego, Medellín. "
+                 "Consulta, ecocardiograma, eco estrés, Holter y MAPA."),
         "ld": {"@context": "https://schema.org", "@graph": [
             {"@type": "WebSite", "@id": f"{SITE}/#web", "url": f"{SITE}/", "name": "CARDIODUARTE", "inLanguage": "es-CO"},
             org(), doctor_ld(), faq_ld(FAQ)]},
@@ -281,8 +289,8 @@ def micrositio(t):
 def chequeo():
     slug = SLUG[CHQ]
     datos.R = "../"
-    desc = ("Chequeo Ejecutivo Cardiovascular en Medellín (Av. El Poblado, San Diego): consulta de cardiología, ecocardiograma de estrés, "
-            "Holter de 24 horas y MAPA en un solo programa, con resultados explicados por el cardiólogo.")
+    desc = ("Chequeo Ejecutivo Cardiovascular en Medellín: consulta de cardiología, eco de estrés, Holter de 24 horas y MAPA, "
+            "con resultados explicados por el cardiólogo.")
     datos.META = {
         "path": f"{slug}/", "img": "v-letrero", "title": "Chequeo Ejecutivo Cardiovascular en Medellín | CARDIODUARTE", "desc": desc,
         "ld": {"@context": "https://schema.org", "@graph": [
@@ -314,10 +322,10 @@ def chequeo():
 def doctor():
     datos.R = "../"
     desc = ("Dr. Néstor Ricardo Duarte Suárez, cardiólogo ecocardiografista en Medellín con más de 15 años de trayectoria. "
-            "Consulta de cardiología y ecocardiografía sobre la Avenida El Poblado, sector San Diego.")
+            "Consulta y ecocardiografía en la Av. El Poblado.")
     datos.META = {
         "path": f"{DOC_SLUG}/", "img": "dr-duarte",
-        "title": "Dr. Néstor Ricardo Duarte Suárez · Cardiólogo ecocardiografista en Medellín | CARDIODUARTE", "desc": desc,
+        "title": "Dr. Néstor Ricardo Duarte Suárez, cardiólogo | CARDIODUARTE", "desc": desc,
         "ld": {"@context": "https://schema.org", "@graph": [org(), doctor_ld(), crumbs_ld(DOCTOR, f"{DOC_SLUG}/")]},
     }
     cred = "".join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in CRED if a not in ("Formación", "Registro médico"))
@@ -355,6 +363,130 @@ def pagina_404():
   <p class="lead">Puede volver al inicio o escribirnos por WhatsApp y le ayudamos con su cita.</p>
   <div class="ctas">{btn("Volver al inicio", datos.R, "primary")}{btn("Escribir por WhatsApp", WA, "ghost", ' target="_blank" rel="noopener"')}</div></div></section>""")
     return html.replace('content="index, follow, max-image-preview:large"', 'content="noindex"')
+
+
+# ---------------------------------------------------------------- páginas legales
+ACTUALIZADO = "29 de noviembre de 2026"
+RESP = (f"Néstor Ricardo Duarte Suárez (CARDIODUARTE), prestador de servicios de salud habilitado con código 0500127007, "
+        f"{DIR2}, {DIR1}, Medellín, Antioquia. Correo: <a href=\"mailto:{MAIL}\">{MAIL}</a>. Teléfono y WhatsApp: {TEL}.")
+
+LEGAL_TXT = {
+    "politica-de-datos": ("Política de tratamiento de datos personales",
+        "Cómo CARDIODUARTE recoge, usa y protege sus datos personales y de salud, y cómo ejercer sus derechos (Ley 1581 de 2012).", f"""
+<p>Esta política se adopta conforme a la Ley 1581 de 2012, el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015) y las demás normas sobre protección de datos personales en Colombia.</p>
+<h2>1. Responsable del tratamiento</h2>
+<p>{RESP}</p>
+<h2>2. Datos que recogemos</h2>
+<ul>
+<li>Datos de identificación y contacto: nombre, documento, celular, correo.</li>
+<li>Datos de afiliación: aseguradora, póliza o medicina prepagada, autorizaciones.</li>
+<li>Datos de salud (datos sensibles): motivo de consulta, síntomas, órdenes médicas, exámenes y resultados.</li>
+<li>Datos de navegación de esta web, de forma agregada (ver el <a href="../aviso-de-cookies/">aviso de cookies</a>).</li>
+</ul>
+<h2>3. Finalidades</h2>
+<ul>
+<li>Agendar, confirmar, reprogramar y recordar citas y exámenes.</li>
+<li>Enviarle la preparación de sus exámenes y responder sus preguntas.</li>
+<li>Prestar la atención médica y llevar la historia clínica.</li>
+<li>Gestionar autorizaciones, cuentas y facturación con su aseguradora o medicina prepagada.</li>
+<li>Cumplir obligaciones legales y atender requerimientos de autoridades competentes.</li>
+<li>Medir de forma agregada el uso de la web para mejorarla.</li>
+</ul>
+<p>No vendemos ni cedemos sus datos, ni los usamos para publicidad de terceros.</p>
+<h2>4. Datos sensibles y menores de edad</h2>
+<p>La información de salud es un dato sensible. Usted no está obligado a entregarla ni a autorizar su tratamiento, salvo lo que exija su propia atención médica. La historia clínica se conserva con la reserva y por los plazos que fija la ley (Resolución 1995 de 1999 y Resolución 839 de 2017). Los datos de menores de edad se tratan solo con autorización de su representante legal y respetando sus derechos prevalentes.</p>
+<h2>5. Autorización</h2>
+<p>Al marcar la casilla del formulario de cita, escribirnos por WhatsApp o correo, o reservar en la agenda en línea, usted autoriza de forma previa, expresa e informada el tratamiento de sus datos para las finalidades anteriores. Puede revocarla en cualquier momento, salvo cuando exista un deber legal o contractual de conservarlos.</p>
+<h2>6. Encargados y transferencias</h2>
+<p>Para prestar el servicio usamos proveedores que tratan datos por cuenta nuestra: la agenda en línea (Doctoralia), la mensajería (WhatsApp), el correo y el alojamiento web (Hostinger) y la medición de la web (Google Analytics). Algunos guardan información fuera de Colombia; exigimos que apliquen medidas de seguridad y confidencialidad equivalentes.</p>
+<h2>7. Sus derechos</h2>
+<ul>
+<li>Conocer, actualizar y rectificar sus datos.</li>
+<li>Pedir prueba de la autorización otorgada.</li>
+<li>Saber qué uso se ha dado a sus datos.</li>
+<li>Revocar la autorización o pedir la supresión de sus datos cuando no exista un deber legal de conservarlos.</li>
+<li>Acceder gratuitamente a sus datos.</li>
+<li>Presentar quejas ante la Superintendencia de Industria y Comercio, después de haber agotado el trámite con nosotros.</li>
+</ul>
+<h2>8. Cómo ejercer sus derechos</h2>
+<p>Escríbanos a <a href="mailto:{MAIL}">{MAIL}</a> o llévenos su solicitud por escrito al consultorio, con su nombre, documento, lo que pide y un dato de contacto. Respondemos las consultas en máximo 10 días hábiles (prorrogables 5) y los reclamos en máximo 15 días hábiles (prorrogables 8), como dispone la Ley 1581 de 2012.</p>
+<h2>9. Seguridad</h2>
+<p>Aplicamos medidas técnicas, humanas y administrativas razonables para proteger sus datos contra pérdida, consulta o uso no autorizado.</p>
+<h2>10. Vigencia</h2>
+<p>Esta política rige desde su publicación. Los datos se conservan mientras sean necesarios para las finalidades descritas y por los plazos legales. Cualquier cambio sustancial se publicará en esta página.</p>"""),
+    "aviso-de-cookies": ("Aviso de cookies",
+        "Qué cookies usa la web de CARDIODUARTE, para qué sirven y cómo desactivarlas.", """
+<p>Las cookies son pequeños archivos que un sitio guarda en su navegador. Esta web usa pocas y ninguna para publicidad.</p>
+<h2>Cookies que usamos</h2>
+<ul>
+<li><strong>Google Tag Manager y Google Analytics 4</strong> (<code>_ga</code>, <code>_ga_*</code>): cuentan visitas, páginas vistas y clics en los botones de contacto (WhatsApp, teléfono, agenda en línea), de forma agregada y sin identificarle por su nombre. Duran hasta 2 años.</li>
+<li><strong>Google Maps</strong>: el mapa de ubicación es de Google y solo se carga cuando usted llega a esa sección; Google puede guardar sus propias cookies.</li>
+<li><strong>Preferencias técnicas</strong>: el navegador puede recordar ajustes básicos de la página. No se usan para seguimiento.</li>
+</ul>
+<p>Si en el futuro usamos cookies de publicidad (por ejemplo de Google Ads o Meta), lo informaremos en esta página antes de activarlas.</p>
+<h2>Cómo desactivarlas</h2>
+<p>Puede bloquear o borrar las cookies desde la configuración de su navegador, o instalar el complemento oficial de inhabilitación de Google Analytics. La web seguirá funcionando.</p>
+<h2>Más información</h2>
+<p>Los datos que se obtienen se tratan según nuestra <a href="../politica-de-datos/">política de tratamiento de datos personales</a>.</p>"""),
+    "terminos-de-uso": ("Términos de uso",
+        "Condiciones de uso de la web de CARDIODUARTE: información general que no reemplaza la consulta médica.", f"""
+<p>Al usar www.CARDIODUARTE.com usted acepta estos términos.</p>
+<h2>Información general, no diagnóstico</h2>
+<p>El contenido de esta web es informativo. No es un diagnóstico ni reemplaza la consulta, el examen o las indicaciones de su médico. La indicación de cada examen la define el profesional que le atiende.</p>
+<h2>Urgencias</h2>
+<p>Esta web, el formulario y el WhatsApp no atienden urgencias. Si tiene dolor u opresión en el pecho, falta de aire repentina, desmayo o palpitaciones con malestar, acuda al servicio de urgencias más cercano o llame al <strong>123</strong>.</p>
+<h2>Citas, valores y coberturas</h2>
+<p>Una solicitud por la web o por WhatsApp no es una cita confirmada: la cita queda asignada cuando el consultorio la confirma. Los valores particulares y la cobertura de pólizas y medicina prepagada se confirman en cada caso.</p>
+<h2>Enlaces a otros sitios</h2>
+<p>La web enlaza a servicios de terceros (Doctoralia, WhatsApp, Google Maps, Waze, LinkedIn, MinSalud). CARDIODUARTE no responde por su contenido ni por sus políticas.</p>
+<h2>Propiedad intelectual</h2>
+<p>Los textos, fotografías, logotipo y diseño de esta web pertenecen a CARDIODUARTE o se usan con autorización. No pueden copiarse con fines comerciales sin permiso.</p>
+<h2>Datos personales</h2>
+<p>Los datos que usted nos entregue se tratan según la <a href="../politica-de-datos/">política de tratamiento de datos personales</a>.</p>
+<h2>Ley aplicable</h2>
+<p>Estos términos se rigen por las leyes de Colombia. Responsable: {RESP}</p>"""),
+}
+
+
+def legal(slug):
+    titulo, desc, cuerpo = LEGAL_TXT[slug]
+    datos.R = "../"
+    datos.META = {"path": f"{slug}/", "img": "dr-duarte", "title": f"{titulo} | CARDIODUARTE", "desc": desc,
+                  "ld": {"@context": "https://schema.org", "@graph": [org(), crumbs_ld(titulo, f"{slug}/")]}}
+    body = crumbs(titulo) + f"""<section class="sec"><div class="wrap legal-doc">{chip("Información legal")}<h1>{titulo}</h1>
+  <p class="upd">Última actualización: {ACTUALIZADO}</p>{cuerpo}</div></section>"""
+    return page(body).replace('href="#cita"', 'href="../#cita"')   # estas páginas no tienen formulario
+
+
+def llms_txt():
+    svcs = "\n".join(f"- [{s[1]}]({SITE}/{SLUG[s[1]]}/): {s[2]}" for s in SERVICIOS)
+    return f"""# CARDIODUARTE
+
+> Consultorio de cardiología y ecocardiografía del {DOCTOR}, cardiólogo ecocardiografista con más de 15 años de trayectoria, en la Avenida El Poblado, sector San Diego, Medellín (Colombia). Atiende adultos particulares, con póliza o con medicina prepagada, según cobertura.
+
+- Dirección: {DIR2}, {DIR1}, Avenida El Poblado, sector San Diego, Medellín, Antioquia, {datos.CP}
+- Horario: lunes a viernes, 7:00 a. m. a 5:00 p. m.
+- Teléfono y WhatsApp: +57 {TEL}
+- Correo: {MAIL}
+- Agenda en línea: {datos.DOCTORALIA}
+- Google Maps: {datos.MAPS}
+- Habilitación: prestador 0500127007; servicios 302 Cardiología (DHSS0948333) y 745 Imágenes diagnósticas no ionizantes (DHSS0948334), Ministerio de Salud.
+
+## Servicios
+
+{svcs}
+- [{CHQ}]({SITE}/{SLUG[CHQ]}/): consulta de cardiología, ecocardiograma de estrés, Holter de 24 horas y MAPA en un solo programa, para pacientes particulares.
+
+## El doctor
+
+- [{DOCTOR}]({SITE}/{DOC_SLUG}/): cardiólogo ecocardiografista. LinkedIn: {datos.LINKEDIN}
+
+## Información legal
+
+- [Política de tratamiento de datos personales]({SITE}/politica-de-datos/)
+- [Aviso de cookies]({SITE}/aviso-de-cookies/)
+- [Términos de uso]({SITE}/terminos-de-uso/)
+"""
 
 
 def limpiar_datos():
@@ -477,6 +609,8 @@ def generar(destino):
         out[f"{SLUG[t]}/index.html"] = micrositio(t)
     out[f"{SLUG[CHQ]}/index.html"] = chequeo()
     out[f"{DOC_SLUG}/index.html"] = doctor()
+    for slug in LEGAL_TXT:
+        out[f"{slug}/index.html"] = legal(slug)
     out["404.html"] = pagina_404()
     if oficial:
         css = css_en_linea()
@@ -488,11 +622,12 @@ def generar(destino):
     print(f"ok {destino}: {len(out)} páginas")
     if oficial:
         urls = [""] + [p[:-len("index.html")] for p in out if p.endswith("/index.html")]
-        sm = "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{HOY}</lastmod><priority>{'1.0' if not u else '0.8'}</priority></url>\n" for u in urls)
+        sm = "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{HOY}</lastmod><priority>{'1.0' if not u else '0.3' if u.rstrip('/') in LEGAL_TXT else '0.8'}</priority></url>\n" for u in urls)
         (base / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n', encoding="utf-8")
         # Clave de IndexNow (Bing/Yandex), verificada en public_html.
         (base / "ee8c76129b0867a01def5baa5347ea1e.txt").write_text("ee8c76129b0867a01def5baa5347ea1e", encoding="utf-8")
+        (base / "llms.txt").write_text(llms_txt(), encoding="utf-8")
         (base / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
         (base / ".htaccess").write_text(HTACCESS, encoding="utf-8")
         # solo los recursos que usa la web oficial

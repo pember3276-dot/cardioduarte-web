@@ -7,11 +7,12 @@ distintivos de habilitación. Lo que falta validar va marcado con tag("...").
 WA_NUM = "573187984545"
 WA = f"https://wa.me/{WA_NUM}?text=Hola%2C%20quisiera%20informaci%C3%B3n%20para%20una%20cita%20en%20CARDIODUARTE"
 TEL = "318 798 4545"
-MAIL = "conscardioduarte@gmail.com"
+MAIL = "gerencia@cardioduarte.com"   # correo del dominio (Hostinger Mail)
 WEB = "www.CARDIODUARTE.com"
 DIR1 = "Torre Médica Metropolitan Salud"
 DIR2 = "Calle 33 n.º 43-85, consultorio 1325"
-DIR3 = "Avenida El Poblado antes de San Diego, frente a la estación de Metroplús. Medellín."
+DIR3 = "Avenida El Poblado, sector San Diego, frente a la estación de Metroplús. Medellín."
+CP = "050016"
 # Cómo llegar: MAPS abre la ficha de Google "CARDIODUARTE" (enlace estable por CID).
 LAT, LNG = 6.2338043, -75.5699073
 _Q = "Torre%20M%C3%A9dica%20Metropolitan%20Salud%2C%20Calle%2033%20%2343-85%2C%20Medell%C3%ADn"
@@ -230,10 +231,19 @@ LEGAL = ("© 2026 CARDIODUARTE · Prestador habilitado 0500127007 · Esta págin
 OPCIONES = {1: "Clínica moderna y profesional", 2: "Elegante y premium", 3: "Cercana y enfocada en el bienestar"}
 
 
+# Fotos con versión reducida (nombre-800.webp): (ancho reducido, ancho original).
+VARIANTES = {"sala-ecocardiografia": (800, 1100)}
+
+
 def pic(name, alt, cls="", eager=False, pos=None):
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     st = f' style="object-position:{pos}"' if pos else ""
     c = f' class="{cls}"' if cls else ""
+    if name in VARIANTES and not eager:
+        a, b = VARIANTES[name]
+        return (f'<picture{c}><source srcset="{R}assets/img/{name}-{a}.webp {a}w, {R}assets/img/{name}.webp {b}w" '
+                f'sizes="(max-width: 900px) 100vw, 50vw" type="image/webp">'
+                f'<img src="{R}assets/img/{name}.jpg" alt="{alt}" {load}{st}></picture>')
     return (f'<picture{c}><source srcset="{R}assets/img/{name}.webp" type="image/webp">'
             f'<img src="{R}assets/img/{name}.jpg" alt="{alt}" {load}{st}></picture>')
 
@@ -314,7 +324,7 @@ def form(btn_class="btn btn-primary", btn_extra="", sel=None):
       <div class="field"><label for="f-franja">¿Cuándo le queda mejor?</label>
         <select id="f-franja" name="franja"><option>Mañana (7 a 12)</option><option>Tarde (1 a 5)</option><option>Cualquier horario</option></select></div>
       <div class="field"><label for="f-msg">Mensaje (opcional)</label><textarea id="f-msg" name="msg" rows="3">{msg}</textarea></div>
-      <label class="check" for="f-ok"><input type="checkbox" id="f-ok" name="ok"><span>Autorizo el tratamiento de mis datos personales según la <a href="#politica">política de tratamiento de datos</a>, para gestionar mi cita.</span></label>
+      <label class="check" for="f-ok"><input type="checkbox" id="f-ok" name="ok"><span>Autorizo el tratamiento de mis datos personales según la <a href="{(R or "/") + "politica-de-datos/" if PROD else "#politica"}"{' target="_blank"' if PROD else ""}>política de tratamiento de datos</a>, para gestionar mi cita.</span></label>
       <span class="err" id="e-ok" aria-live="polite"></span>
       <button class="{btn_class}" type="submit">Enviar solicitud{btn_extra}</button>
       <p class="fine">{fine}</p>
@@ -344,7 +354,15 @@ def tail():
 """
 
 
+LEGALES = [("politica-de-datos", "Política de tratamiento de datos personales"),
+           ("aviso-de-cookies", "Aviso de cookies"),
+           ("terminos-de-uso", "Términos de uso")]
+
+
 def politica_details():
+    if PROD:   # web publicada: páginas legales propias
+        return ('<nav class="legales" aria-label="Información legal">'
+                + "".join(f'<a href="{R or "/"}{s}/">{t}</a>' for s, t in LEGALES) + "</nav>")
     return f"""<details id="politica" class="politica">
     <summary>Política de tratamiento de datos personales {tag('Ejemplo · revisión jurídica')}</summary>
     <div class="policy">{POLITICA}</div>
