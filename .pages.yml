@@ -1,0 +1,123 @@
+# Panel de contenidos de CARDIODUARTE (Pages CMS · https://app.pagescms.org)
+# El consultorio entra con su correo (invitación) y solo puede editar el blog y sus fotos.
+# Al guardar, Pages CMS hace un commit en main y la acción "Publicar blog" actualiza www.CARDIODUARTE.com.
+
+media:
+  - name: fotos
+    label: Fotos del blog
+    icon: Image01
+    input: assets/img/blog
+    output: /assets/img/blog
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+
+content:
+  - name: blog
+    label: Blog y pódcast
+    icon: News01
+    type: collection
+    path: contenido/blog
+    filename: '{primary}.md'
+    create:
+      label: Nueva entrada
+    subfolders: false
+    view:
+      primary: titulo
+      fields: [titulo, tipo, fecha, revisado, publicar]
+      sort: [fecha, titulo]
+      search: [titulo, resumen]
+      default:
+        sort: fecha
+        order: desc
+    fields:
+      - name: tipo
+        label: Tipo
+        type: select
+        required: true
+        default: articulo
+        options:
+          values:
+            - { value: articulo, label: Artículo }
+            - { value: podcast, label: Episodio de pódcast }
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+        options:
+          maxlength: 90
+      - name: resumen
+        label: Resumen
+        description: Una o dos frases. Aparece en la tarjeta del blog y en Google (máximo 160 caracteres).
+        type: text
+        required: true
+        options:
+          maxlength: 160
+      - name: fecha
+        label: Fecha de publicación
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: categoria
+        label: Categoría
+        type: select
+        required: true
+        default: examenes
+        options:
+          values:
+            - { value: examenes, label: Exámenes }
+            - { value: prevencion, label: Prevención }
+            - { value: sintomas, label: Síntomas }
+            - { value: tratamientos, label: Tratamientos }
+            - { value: podcast, label: Pódcast }
+      - name: imagen
+        label: Foto de portada
+        description: Foto horizontal. Sin pacientes reconocibles ni datos personales. La web la optimiza sola.
+        type: image
+        options:
+          media: fotos
+      - name: imagen_alt
+        label: Descripción de la foto
+        description: Qué se ve en la foto, para personas con discapacidad visual y para Google.
+        type: string
+        options:
+          maxlength: 140
+      - name: audio
+        label: Enlace del episodio (solo pódcast)
+        description: Pegue el enlace del episodio en Spotify (open.spotify.com/episode/…) o en YouTube.
+        type: string
+        pattern:
+          regex: '^$|^https://(open\.spotify\.com|(www\.)?youtube\.com|youtu\.be)/.+$'
+          message: Use un enlace de Spotify o de YouTube.
+      - name: duracion
+        label: Duración (solo pódcast)
+        description: Por ejemplo, 18 min.
+        type: string
+        options:
+          maxlength: 20
+      - name: revisado
+        label: El Dr. Duarte revisó y aprobó este texto
+        description: Obligatorio para que aparezca en la web.
+        type: boolean
+        default: false
+      - name: fecha_revision
+        label: Fecha de la revisión del doctor
+        type: date
+        default: ''
+        options:
+          format: yyyy-MM-dd
+      - name: publicar
+        label: Publicar en la web
+        description: Si está apagado, la entrada queda como borrador. Solo se publica si además está marcada la revisión del doctor.
+        type: boolean
+        default: false
+      - name: body
+        label: Texto
+        description: Use «Título» para separar secciones. No incluya precios, testimonios ni datos de pacientes.
+        type: rich-text
+        options:
+          media: fotos
+
+settings:
+  commit:
+    identity: user

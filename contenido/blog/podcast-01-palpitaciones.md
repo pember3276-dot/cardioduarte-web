@@ -1,13 +1,16 @@
 ---
 tipo: podcast
-titulo: Episodio 1 · Palpitaciones: ¿cuándo consultar al cardiólogo?
+titulo: 'Episodio 1 · Palpitaciones: ¿cuándo consultar al cardiólogo?'
 resumen: El Dr. Duarte explica qué son las palpitaciones, cuándo suelen ser benignas y qué señales indican que hay que consultar.
-fecha: 2026-12-05
-imagen: dr-duarte
-categoria: Pódcast
+fecha: '2026-12-05'
+categoria: podcast
+imagen: /assets/img/dr-duarte.jpg
+imagen_alt: ''
+audio: ''
 duracion: 18 min
-audio: https://open.spotify.com/episode/EJEMPLO
-revisado: 2026-12-01
+revisado: false
+fecha_revision: ''
+publicar: false
 ---
 En este episodio el Dr. Néstor Ricardo Duarte Suárez conversa sobre una de las consultas más frecuentes: sentir que el corazón "se acelera" o "da un salto".
 

@@ -1,12 +1,14 @@
 ---
 tipo: articulo
-titulo: Ecocardiograma: qué es, para qué sirve y cómo prepararse
+titulo: 'Ecocardiograma: qué es, para qué sirve y cómo prepararse'
 resumen: Le explicamos en palabras sencillas qué muestra el ecocardiograma, cuánto dura y qué hacer antes del examen.
-fecha: 2026-12-02
-imagen: v-ecografo
-categoria: Exámenes
-lectura: 4 min
-revisado: 2026-12-01
+fecha: '2026-12-02'
+categoria: examenes
+imagen: /assets/img/v-ecografo.jpg
+imagen_alt: ''
+revisado: false
+fecha_revision: ''
+publicar: false
 ---
 El ecocardiograma es una ecografía del corazón. Con un transductor que se apoya sobre el pecho, el especialista ve en tiempo real cómo se mueven las cavidades, cómo abren y cierran las válvulas y cómo bombea el corazón. No usa radiación y no duele.
 

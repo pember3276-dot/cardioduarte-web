@@ -1,11 +1,15 @@
-"""Blog y pódcast de CARDIODUARTE (vista previa).
+"""Blog y pódcast de CARDIODUARTE.
 
-Lee las entradas de contenido/blog/*.md (las que el consultorio carga desde el panel)
-y genera:
+El consultorio carga las entradas desde Pages CMS (app.pagescms.org), que guarda cada una
+como contenido/blog/<slug>.md (front matter YAML + texto en Markdown) y sus fotos en
+assets/img/blog/. Este módulo genera:
 - blog/index.html            listado con filtro Todo / Artículos / Pódcast
 - blog/<slug>/index.html     artículo o episodio
-Cada entrada lleva la nota de revisión médica y el aviso de que no reemplaza la consulta.
+Solo se publican las entradas con `publicar: true` Y `revisado: true` (revisión del Dr. Duarte).
+Si no hay ninguna publicada, no se genera la sección ni aparece «Blog» en el menú.
+Dependencias: PyYAML, Markdown y Pillow (requirements.txt).
 """
+import datetime
 import html as H
 import re
 from pathlib import Path
@@ -13,10 +17,14 @@ from pathlib import Path
 import datos
 from datos import *
 import sitio
-from p1 import chip, btn
+from p1 import chip
 
 ROOT = Path(__file__).resolve().parent.parent
+CARPETA = ROOT / "contenido" / "blog"
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+CATEGORIAS = {"examenes": "Exámenes", "prevencion": "Prevención", "sintomas": "Síntomas", "tratamientos": "Tratamientos",
+              "podcast": "Pódcast"}
+NAV_ITEM = ("blog/", "Blog")
 
 CSS = """
 .bl-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
@@ -35,6 +43,8 @@ CSS = """
 .bl-tipo{display:inline-flex;align-items:center;gap:6px;background:var(--teal-xl);color:var(--navy);font:600 .74rem/1 var(--fb);padding:6px 10px;border-radius:999px}
 .bl-tipo.pod{background:var(--navy);color:#fff}
 .bl-dest{display:grid;grid-template-columns:1.1fr 1fr;gap:0;margin-bottom:28px}
+.bl-top{padding-top:clamp(28px,4vw,48px)}
+.bl-h1{font-size:clamp(2.2rem,4.6vw,3.2rem)}
 .bl-dest picture{aspect-ratio:16/10;height:100%;max-height:420px}
 .bl-dest .bl-body{padding:clamp(24px,4vw,44px);align-content:center;gap:14px}
 .bl-dest h3{font-size:clamp(1.4rem,2.6vw,2rem)}
@@ -57,7 +67,13 @@ CSS = """
 .player button{width:58px;height:58px;border-radius:50%;border:0;background:var(--teal);color:#0B2A3F;display:grid;place-items:center;cursor:pointer;flex:none}
 .player b{display:block;font-weight:500}
 .player small{color:rgba(255,255,255,.7)}
-.player-frame{border:0;border-radius:16px;width:100%;height:152px;margin-top:8px}
+.player-frame{border:0;border-radius:16px;width:100%;height:152px;margin-top:20px}
+.player-frame.video{height:auto;aspect-ratio:16/9}
+.player small a{color:inherit}
+.art-body img{border-radius:16px;margin:8px 0 16px}
+.art-body blockquote{margin:0 0 16px;padding:4px 0 4px 18px;border-left:3px solid var(--teal);color:var(--muted)}
+.art-body ol{padding-left:22px;margin:0 0 16px;display:grid;gap:6px}
+.art-body h3{margin:26px 0 8px}
 .compartir{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:28px;font-size:.92rem;color:var(--muted)}
 .compartir a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;background:var(--white);color:var(--ink)}
 """
@@ -66,86 +82,156 @@ PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria
 MIC = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
 
 
+# ---------------------------------------------------------------- lectura de entradas
+def _fecha(v):
+    if isinstance(v, (datetime.date, datetime.datetime)):
+        return v.strftime("%Y-%m-%d")
+    return str(v or "")[:10]
+
+
 def fecha_larga(iso):
     a, m, d = iso.split("-")
     return f"{int(d)} de {MESES[int(m) - 1]} de {a}"
 
 
-def md(texto):
-    """Markdown mínimo: ## títulos, listas con guion, **negrita**, [enlace](url) y párrafos."""
-    out, lista = [], False
-    for linea in texto.strip().splitlines():
-        s = linea.strip()
-        s_html = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", H.escape(s, quote=False))
-        s_html = re.sub(r"\[(.+?)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', s_html)
-        if s.startswith("- "):
-            if not lista:
-                out.append("<ul>")
-                lista = True
-            out.append(f"<li>{s_html[2:]}</li>")
-            continue
-        if lista:
-            out.append("</ul>")
-            lista = False
-        if s.startswith("## "):
-            out.append(f"<h2>{s_html[3:]}</h2>")
-        elif s:
-            out.append(f"<p>{s_html}</p>")
-    if lista:
-        out.append("</ul>")
-    return "\n".join(out)
+def _md(texto):
+    import markdown
+    html = markdown.markdown(texto or "", extensions=["sane_lists"], output_format="html")
+    # El título de la página es el único h1: los títulos del texto bajan a h2/h3.
+    html = re.sub(r"<(/?)h1>", r"<\1h2>", html)
+    # Enlaces externos en pestaña nueva; imágenes con carga diferida.
+    html = re.sub(r'<a href="(https?://(?!www\.cardioduarte\.com)[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', html)
+    html = html.replace("<img ", '<img loading="lazy" decoding="async" ')
+    return html
 
 
-def leer():
+def leer(todas=False):
+    """Entradas ordenadas de la más reciente a la más antigua. todas=True incluye borradores."""
+    import yaml
     entradas = []
-    for f in sorted((ROOT / "contenido" / "blog").glob("*.md")):
+    for f in sorted(CARPETA.glob("*.md")):
         txt = f.read_text(encoding="utf-8")
-        _, fm, cuerpo = txt.split("---", 2)
-        e = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in fm.strip().splitlines() if ":" in l)}
-        if e.get("borrador") == "true":
+        m = re.match(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", txt, re.S)
+        if not m:
+            print(f"aviso: {f.name} no tiene front matter; se omite")
             continue
-        e["slug"], e["cuerpo"] = f.stem, cuerpo
-        entradas.append(e)
+        e = yaml.safe_load(m.group(1)) or {}
+        e["cuerpo"] = m.group(2)
+        e["slug"] = re.sub(r"[^a-z0-9-]+", "-", f.stem.lower()).strip("-")
+        e["fecha"] = _fecha(e.get("fecha")) or datetime.date.today().isoformat()
+        e["fecha_revision"] = _fecha(e.get("fecha_revision")) or e["fecha"]
+        e["tipo"] = e.get("tipo") or "articulo"
+        e["titulo"] = str(e.get("titulo") or "").strip()
+        e["resumen"] = " ".join(str(e.get("resumen") or "").split())
+        if not e["titulo"]:
+            print(f"aviso: {f.name} no tiene título; se omite")
+            continue
+        listo = e.get("publicar") is True and e.get("revisado") is True
+        if listo and e["fecha"] > datetime.date.today().isoformat():
+            listo = False   # programada: sale sola el día de su fecha (la acción corre cada mañana)
+        if not listo and e.get("publicar") is True:
+            print(f"aviso: {f.name} marcado para publicar sin la revisión del doctor; queda como borrador")
+        if listo or todas:
+            palabras = len(re.findall(r"\w+", e["cuerpo"]))
+            e["lectura"] = f"{max(1, round(palabras / 200))} min"
+            entradas.append(e)
     return sorted(entradas, key=lambda e: e["fecha"], reverse=True)
 
 
+# ---------------------------------------------------------------- imágenes
+IMGS = set()   # rutas (relativas a la raíz) que hay que copiar a la web oficial
+
+
+def _webp(src_rel):
+    """Crea la versión .webp (máx. 1600 px) de una foto subida, si no existe. Devuelve la ruta .webp o None."""
+    src = ROOT / src_rel
+    dst = src.with_suffix(".webp")
+    if src.suffix.lower() == ".webp":
+        return src_rel
+    if not src.exists():
+        return None
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        from PIL import Image, ImageOps
+        im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        im.thumbnail((1600, 1600))
+        im.save(dst, "WEBP", quality=80, method=6)
+    return dst.relative_to(ROOT).as_posix()
+
+
+def foto(e, eager=False):
+    """<picture> de la portada de la entrada (foto subida o, si no hay, la del doctor)."""
+    img = str(e.get("imagen") or "").strip().lstrip("/")
+    if not img or not (ROOT / img).exists():
+        img = "assets/img/dr-duarte.jpg"
+    webp = _webp(img)
+    IMGS.add(img)
+    if webp:
+        IMGS.add(webp)
+    alt = H.escape(str(e.get("imagen_alt") or e["titulo"]), quote=True)
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    src = f'<source srcset="{datos.R}{webp}" type="image/webp">' if webp and webp != img else ""
+    return f'<picture>{src}<img src="{datos.R}{img}" alt="{alt}" {load}></picture>'
+
+
+# ---------------------------------------------------------------- piezas
 def tipo_chip(e):
     if e["tipo"] == "podcast":
-        return f'<span class="bl-tipo pod">{MIC}Pódcast · {e.get("duracion", "")}</span>'
-    return f'<span class="bl-tipo">Artículo · {e.get("lectura", "")}</span>'
+        dur = f' · {H.escape(str(e["duracion"]))}' if e.get("duracion") else ""
+        return f'<span class="bl-tipo pod">{MIC}Pódcast{dur}</span>'
+    return f'<span class="bl-tipo">Artículo · {e["lectura"]}</span>'
 
 
 def tarjeta(e, destacada=False):
     cls = "bl-card bl-dest reveal" if destacada else "bl-card reveal"
-    return (f'<a class="{cls}" href="{e["slug"]}/" data-tipo="{e["tipo"]}">{pic(e["imagen"], ALT.get(e["imagen"], ""))}'
+    return (f'<a class="{cls}" href="{e["slug"]}/" data-tipo="{e["tipo"]}">{foto(e)}'
             f'<div class="bl-body"><div class="bl-meta">{tipo_chip(e)}<span>{fecha_larga(e["fecha"])}</span></div>'
-            f'<h3>{e["titulo"]}</h3><p>{e["resumen"]}</p></div></a>')
+            f'<h3>{H.escape(e["titulo"])}</h3><p>{H.escape(e["resumen"])}</p></div></a>')
 
 
 def con_css(html):
     return html.replace("</head>", f"<style>{CSS}</style>\n</head>", 1)
 
 
+def embed(url):
+    """Convierte el enlace del episodio (Spotify o YouTube) en la dirección del reproductor."""
+    url = (url or "").strip()
+    m = re.match(r"https://open\.spotify\.com/(?:intl-[a-z]+/)?(episode|show)/([A-Za-z0-9]+)", url)
+    if m:
+        return f"https://open.spotify.com/embed/{m.group(1)}/{m.group(2)}", 152
+    m = re.match(r"https://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)([\w-]{11})", url)
+    if m:
+        return f"https://www.youtube-nocookie.com/embed/{m.group(1)}?autoplay=1", 0
+    return "", 0
+
+
+# ---------------------------------------------------------------- páginas
 def listado(entradas):
     datos.R = "../"
     datos.META = {"path": "blog/", "img": "dr-duarte",
                   "title": "Blog y pódcast de cardiología | CARDIODUARTE",
                   "desc": "Artículos y episodios del Dr. Néstor Ricardo Duarte Suárez para entender su corazón, sus exámenes y cómo cuidarlo.",
                   "ld": {"@context": "https://schema.org", "@graph": [
-                      sitio.org(), {"@type": "Blog", "name": "Blog CARDIODUARTE", "url": f"{SITE}/blog/",
+                      sitio.org(), {"@type": "Blog", "name": "Blog CARDIODUARTE", "url": f"{SITE}/blog/", "inLanguage": "es-CO",
                                     "publisher": {"@id": f"{SITE}/#clinica"}}, sitio.crumbs_ld("Blog", "blog/")]}}
     dest, resto = entradas[0], entradas[1:]
+    hay_pod = any(e["tipo"] == "podcast" for e in entradas)
+    hay_art = any(e["tipo"] != "podcast" for e in entradas)
+    filtros = ""
+    if hay_pod and hay_art:
+        filtros = ('<div class="bl-filtros" role="group" aria-label="Filtrar"><button type="button" data-f="todo" aria-pressed="true">Todo</button>'
+                   '<button type="button" data-f="articulo" aria-pressed="false">Artículos</button>'
+                   '<button type="button" data-f="podcast" aria-pressed="false">Pódcast</button></div>')
     script = """<script>document.querySelectorAll('.bl-filtros button').forEach(function(b){b.addEventListener('click',function(){
 document.querySelectorAll('.bl-filtros button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
 var t=b.dataset.f;document.querySelectorAll('[data-tipo]').forEach(function(c){c.hidden=t!=='todo'&&c.dataset.tipo!==t})})})</script>"""
+    grid = f'<div class="bl-grid">{"".join(tarjeta(e) for e in resto)}</div>' if resto else ""
     body = sitio.crumbs("Blog") + f"""
-<section class="sec" style="padding-top:clamp(28px,4vw,48px)"><div class="wrap">
-  <div class="head-row"><div>{chip("Blog y pódcast")}<h1 style="font-size:clamp(2.2rem,4.6vw,3.2rem)">Entienda su corazón</h1>
+<section class="sec bl-top"><div class="wrap">
+  <div class="head-row"><div>{chip("Blog y pódcast")}<h1 class="bl-h1">Entienda su corazón</h1>
     <p class="lead">Artículos y episodios del {DOCTOR} para resolver dudas frecuentes sobre exámenes, prevención y cuidado del corazón.</p></div></div>
-  <div class="bl-filtros" role="group" aria-label="Filtrar"><button type="button" data-f="todo" aria-pressed="true">Todo</button>
-    <button type="button" data-f="articulo" aria-pressed="false">Artículos</button><button type="button" data-f="podcast" aria-pressed="false">Pódcast</button></div>
+  {filtros}
   {tarjeta(dest, True)}
-  <div class="bl-grid">{"".join(tarjeta(e) for e in resto)}</div>
+  {grid}
 </div></section>
 {sitio.cita(None, "¿Quiere hablar con el especialista?")}
 {script}"""
@@ -156,52 +242,69 @@ def entrada(e):
     datos.R = "../../"
     url = f"{SITE}/blog/{e['slug']}/"
     pod = e["tipo"] == "podcast"
+    titulo = H.escape(e["titulo"])
+    img_abs = f"{SITE}/{str(e.get('imagen') or 'assets/img/dr-duarte.jpg').lstrip('/')}"
     ld_e = {"@type": "PodcastEpisode" if pod else "BlogPosting",
-            "headline": e["titulo"], "description": e["resumen"], "datePublished": e["fecha"],
-            "dateModified": e.get("revisado", e["fecha"]), "url": url, "image": f"{SITE}/assets/img/{e['imagen']}.jpg",
-            "author": {"@id": f"{SITE}/#doctor"}, "reviewedBy": {"@id": f"{SITE}/#doctor"},
-            "publisher": {"@id": f"{SITE}/#clinica"}, "inLanguage": "es-CO"}
-    datos.META = {"path": f"blog/{e['slug']}/", "img": e["imagen"], "title": f"{e['titulo']} | CARDIODUARTE",
+            "headline": e["titulo"], "name": e["titulo"], "description": e["resumen"], "datePublished": e["fecha"],
+            "dateModified": e["fecha_revision"], "url": url, "image": img_abs, "inLanguage": "es-CO",
+            "author": {"@id": f"{SITE}/#doctor"}, "publisher": {"@id": f"{SITE}/#clinica"}}
+    if not pod:
+        ld_e["reviewedBy"] = {"@id": f"{SITE}/#doctor"}
+    if pod and e.get("audio"):
+        ld_e["associatedMedia"] = {"@type": "MediaObject", "contentUrl": str(e["audio"])}
+    cat = CATEGORIAS.get(str(e.get("categoria") or ""), "Blog")
+    datos.META = {"path": f"blog/{e['slug']}/", "img": "dr-duarte", "title": f"{e['titulo']} | CARDIODUARTE",
                   "desc": e["resumen"], "ld": {"@context": "https://schema.org", "@graph": [
-                      sitio.org(), sitio.doctor_ld(), ld_e, sitio.crumbs_ld("Blog", "blog/")]}}
+                      sitio.org(), sitio.doctor_ld(), ld_e,
+                      {"@type": "BreadcrumbList", "itemListElement": [
+                          {"@type": "ListItem", "position": 1, "name": "Inicio", "item": f"{SITE}/"},
+                          {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{SITE}/blog/"},
+                          {"@type": "ListItem", "position": 3, "name": e["titulo"], "item": url}]}]}}
     player = ""
-    if pod:
-        player = f"""<div class="player" data-src="{e.get('audio', '')}"><button type="button" aria-label="Escuchar el episodio">{PLAY}</button>
-  <div><b>Escuchar el episodio</b><small>{e.get('duracion', '')} · también en Spotify, Apple Podcasts y YouTube</small></div></div>"""
-    compartir_txt = H.escape(e["titulo"])
-    body = f"""<nav class="crumbs wrap" aria-label="Ruta"><a href="{datos.R}">Inicio</a><span aria-hidden="true">/</span><a href="../">Blog</a><span aria-hidden="true">/</span><span aria-current="page">{e.get('categoria', '')}</span></nav>
+    src, alto = embed(e.get("audio")) if pod else ("", 0)
+    if src:
+        player = (f'<div class="player" data-src="{src}" data-alto="{alto}"><button type="button" aria-label="Escuchar el episodio">{PLAY}</button>'
+                  f'<div><b>Escuchar el episodio</b><small>{H.escape(str(e.get("duracion") or ""))}'
+                  f'{" · " if e.get("duracion") else ""}<a href="{H.escape(str(e["audio"]))}" target="_blank" rel="noopener">abrir en la aplicación</a></small></div></div>')
+    q = H.escape(e["titulo"], quote=True).replace(" ", "%20")
+    portada = "" if pod else f'<div class="art-cover">{foto(e, eager=True)}</div>'
+    body = f"""<nav class="crumbs wrap" aria-label="Ruta"><a href="{datos.R}">Inicio</a><span aria-hidden="true">/</span><a href="../">Blog</a><span aria-hidden="true">/</span><span aria-current="page">{cat}</span></nav>
 <article>
-  <header class="art"><div class="art-head">{tipo_chip(e)}<h1>{e['titulo']}</h1><p class="lead">{e['resumen']}</p>
-    <div class="revision"><img src="{datos.R}assets/img/dr-duarte.jpg" alt="" loading="lazy"><div><b>{DOCTOR}</b>
-      <small>Cardiólogo ecocardiografista · Publicado el {fecha_larga(e['fecha'])} · Revisado el {fecha_larga(e.get('revisado', e['fecha']))}</small></div></div>
+  <header class="art"><div class="art-head">{tipo_chip(e)}<h1>{titulo}</h1><p class="lead">{H.escape(e["resumen"])}</p>
+    <div class="revision"><img src="{datos.R}assets/img/dr-duarte.jpg" alt="" width="52" height="52" loading="lazy"><div><b>{DOCTOR}</b>
+      <small>Cardiólogo ecocardiografista · Publicado el {fecha_larga(e['fecha'])} · Revisado el {fecha_larga(e['fecha_revision'])}</small></div></div>
     {player}</div></header>
-  {"" if pod else f'<div class="art-cover">{pic(e["imagen"], ALT.get(e["imagen"], ""))}</div>'}
-  <div class="art-body">{md(e['cuerpo'])}
-    <div class="compartir">Compartir: <a href="https://wa.me/?text={compartir_txt}%20{url}" target="_blank" rel="noopener">WhatsApp</a>
+  {portada}
+  <div class="art-body">{_md(e['cuerpo'])}
+    <div class="compartir">Compartir: <a href="https://wa.me/?text={q}%20{url}" target="_blank" rel="noopener">WhatsApp</a>
       <a href="https://www.facebook.com/sharer/sharer.php?u={url}" target="_blank" rel="noopener">Facebook</a>
       <a href="https://www.linkedin.com/sharing/share-offsite/?url={url}" target="_blank" rel="noopener">LinkedIn</a></div></div>
   <div class="aviso"><p><b>Importante:</b> este contenido es informativo y no reemplaza la valoración médica. Cada caso es diferente: consulte a su médico antes de tomar decisiones sobre su salud. Ante dolor en el pecho, falta de aire o desmayo, acuda a urgencias o llame al 123.</p></div>
 </article>
 {sitio.cita(None, "¿Tiene dudas sobre su caso?")}"""
     script = ""
-    if pod:
+    if player:
+        # El reproductor (Spotify o YouTube) solo se carga cuando el paciente toca «Escuchar»: no pesa en la velocidad.
         script = """<script>(function(){var p=document.querySelector('.player');if(!p)return;p.querySelector('button').addEventListener('click',function(){
-var u=p.dataset.src;if(/EJEMPLO/.test(u)){p.insertAdjacentHTML('afterend','<p class="fine-note">Vista previa: aquí se carga el reproductor de Spotify o YouTube del episodio real.</p>');return}
-var f=document.createElement('iframe');f.className='player-frame';f.allow='autoplay; encrypted-media';f.loading='lazy';
-f.src=u.replace('open.spotify.com/episode/','open.spotify.com/embed/episode/');p.replaceWith(f)},{once:true})})()</script>"""
+var f=document.createElement('iframe');f.className='player-frame';f.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture';
+f.title='Reproductor del episodio';f.src=p.dataset.src;if(p.dataset.alto==='0')f.classList.add('video');
+(window.dataLayer=window.dataLayer||[]).push({event:'escuchar_podcast',pagina:location.pathname});p.replaceWith(f)},{once:true})})()</script>"""
     return con_css(sitio.page(body + script))
 
 
-def generar(base, nav=True):
-    """Escribe el blog en base/blog/. nav=True agrega «Blog» al menú."""
-    if nav and ("blog/", "Blog") not in datos.NAV:
-        datos.NAV.insert(4, ("blog/", "Blog"))
-    entradas = leer()
+def paginas():
+    """{ruta: html} del blog. Vacío si no hay entradas publicadas. Agrega «Blog» al menú cuando hay."""
+    IMGS.clear()
+    import os
+    entradas = leer(todas=os.environ.get("BLOG_BORRADORES") == "1")   # 1: vista previa con borradores
+    if not entradas:
+        if NAV_ITEM in datos.NAV:
+            datos.NAV.remove(NAV_ITEM)
+        return {}
+    if NAV_ITEM not in datos.NAV:
+        datos.NAV.insert(4, NAV_ITEM)
     out = {"blog/index.html": listado(entradas)}
     for e in entradas:
         out[f"blog/{e['slug']}/index.html"] = entrada(e)
-    for rel, html in out.items():
-        f = base / rel
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(html, encoding="utf-8")
+    datos.R = "../"
     return out

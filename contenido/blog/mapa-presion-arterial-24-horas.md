@@ -2,11 +2,13 @@
 tipo: articulo
 titulo: ¿Por qué medir la presión arterial durante 24 horas?
 resumen: El MAPA muestra cómo se comporta su presión de día y de noche, algo que una sola toma en consulta no alcanza a ver.
-fecha: 2026-12-16
-imagen: v-recep2
-categoria: Prevención
-lectura: 3 min
-revisado: 2026-12-01
+fecha: '2026-12-16'
+categoria: prevencion
+imagen: /assets/img/v-recep2.jpg
+imagen_alt: ''
+revisado: false
+fecha_revision: ''
+publicar: false
 ---
 Una toma aislada de la presión arterial puede salir alta por los nervios de la consulta o normal en un buen momento del día. El monitoreo ambulatorio de presión arterial (MAPA) registra la presión de forma automática durante 24 horas, también mientras duerme.
 
