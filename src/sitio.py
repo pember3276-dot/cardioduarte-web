@@ -630,6 +630,9 @@ def generar(destino):
         (base / "llms.txt").write_text(llms_txt(), encoding="utf-8")
         (base / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
         (base / ".htaccess").write_text(HTACCESS, encoding="utf-8")
+        # Intermediario de la agenda de HiMed (las llaves van fuera de public_html, ver php/LEEME.md)
+        (base / "api").mkdir(exist_ok=True)
+        shutil.copy2(ROOT / "php" / "agenda.php", base / "api" / "agenda.php")
         # solo los recursos que usa la web oficial
         usados = set()
         for html in out.values():

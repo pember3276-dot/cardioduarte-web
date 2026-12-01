@@ -263,6 +263,19 @@ blockquote{margin:0;font:400 1.25rem/1.45 var(--fd);color:var(--head);padding-le
 .online-book b{font-size:1.1rem;color:var(--head)}
 .online-book p{margin:0;color:var(--muted)}
 .online-book .dl-widget{width:100%}
+.hm{width:100%;display:grid;gap:12px;padding:16px;border-radius:16px;background:var(--white);border:1px solid var(--line)}
+.hm[hidden],.hm [hidden]{display:none!important}
+.hm-dias,.hm-horas{display:flex;flex-wrap:wrap;gap:8px}
+.hm-dias button,.hm-horas button{font:inherit;font-size:.9rem;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;min-height:40px}
+.hm-dias button[aria-pressed=true],.hm-horas button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hm-form{display:grid;gap:12px}
+.hm-sel{margin:0;font-weight:600;color:var(--head)}
+.hm-web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.hm-msg{margin:0;color:var(--head);font-size:.9rem}
+.hm-ok{display:grid;gap:6px}
+.hm-ok b{font-size:1.1rem;color:var(--head)}
+.hm-ok p,.hm-vacio{margin:0;color:var(--muted)}
+.hm .err{color:var(--danger);font-size:.8rem}
 .online-book .btn{max-width:100%;white-space:normal;text-align:left}
 .formcard{min-width:0}
 @media (max-width:900px){.visit{grid-template-columns:1fr}}

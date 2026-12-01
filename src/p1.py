@@ -14,13 +14,54 @@ def btn(t, href="#cita", kind="primary", extra=""):
     return f'<a class="btn btn-{kind}" href="{href}"{extra}><span>{t}</span><i>{PLUS}</i></a>'
 
 
+def agenda_himed():
+    """Agendador con la agenda de HiMed (se muestra solo si php/agenda.php responde)."""
+    if not (D.HIMED_AGENDA and D.PROD):
+        return ""
+    docs = "".join(f'<option value="{k}">{t}</option>' for k, t in (
+        ("CC", "Cédula de ciudadanía"), ("CE", "Cédula de extranjería"), ("TI", "Tarjeta de identidad"),
+        ("PA", "Pasaporte"), ("PT", "Permiso por protección temporal"), ("RC", "Registro civil")))
+    return f"""<div class="hm" id="agenda-himed" data-api="{D.R or "/"}api/agenda.php" hidden>
+      <b class="hm-t">Elija día y hora</b>
+      <div class="hm-dias" role="list" aria-label="Días disponibles"></div>
+      <div class="hm-horas" role="list" aria-label="Horas disponibles"></div>
+      <form class="hm-form" novalidate hidden>
+        <p class="hm-sel" aria-live="polite"></p>
+        <div class="field hm-tipo" hidden><label for="h-tipo">Tipo de cita</label><select id="h-tipo" name="tipo_cita"></select></div>
+        <div class="row2">
+          <div class="field"><label for="h-td">Tipo de documento</label><select id="h-td" name="tipo_documento">{docs}</select></div>
+          <div class="field"><label for="h-doc">Número de documento</label><input id="h-doc" name="documento" inputmode="numeric" autocomplete="off"><span class="err" data-e="documento"></span></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="h-nom">Nombres</label><input id="h-nom" name="nombres" autocomplete="given-name"><span class="err" data-e="nombres"></span></div>
+          <div class="field"><label for="h-ape">Apellidos</label><input id="h-ape" name="apellidos" autocomplete="family-name"><span class="err" data-e="apellidos"></span></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="h-nac">Fecha de nacimiento</label><input id="h-nac" name="fecha_nacimiento" type="date" autocomplete="bday"><span class="err" data-e="fecha_nacimiento"></span></div>
+          <div class="field"><label for="h-cel">Celular</label><input id="h-cel" name="celular" inputmode="tel" autocomplete="tel" placeholder="300 123 4567"><span class="err" data-e="celular"></span></div>
+        </div>
+        <div class="field"><label for="h-mail">Correo (opcional)</label><input id="h-mail" name="email" type="email" autocomplete="email"><span class="err" data-e="email"></span></div>
+        <div class="field"><label for="h-obs">Motivo o comentario (opcional)</label><textarea id="h-obs" name="observaciones" rows="2" maxlength="300"></textarea></div>
+        <input class="hm-web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="check" for="h-ok"><input type="checkbox" id="h-ok" name="autorizacion"><span>Autorizo el tratamiento de mis datos personales según la <a href="{(D.R or "/") + "politica-de-datos/"}" target="_blank">política de tratamiento de datos</a>, para gestionar mi cita.</span></label>
+        <span class="err" data-e="autorizacion"></span>
+        <button class="btn btn-primary" type="submit"><span>Confirmar cita</span><i>{ic("check", 14, 2.4)}</i></button>
+        <p class="hm-msg" role="status" aria-live="polite"></p>
+      </form>
+      <div class="hm-ok" hidden tabindex="-1"></div>
+    </div>"""
+
+
 def reserva_online():
-    """Reserva en línea en la agenda de Doctoralia (agenda maestra: evita que se crucen citas)."""
+    """Reserva en línea: agenda de HiMed en la web (si está activa) y agenda de Doctoralia."""
     widget = f'<div class="dl-widget">{DOCTORALIA_WIDGET}</div>' if DOCTORALIA_WIDGET else ""
+    hm = agenda_himed()
+    dl_txt = "O reserve en Doctoralia" if hm else "Reservar en línea en Doctoralia"
+    dl_cls = "btn btn-ghost" if hm else "btn btn-primary"
     return f"""<div class="online-book">
       <b>¿Prefiere elegir usted el día y la hora?</b>
       <p>Vea los horarios disponibles del Dr. Duarte y reserve en línea, sin esperar respuesta.</p>
-      {widget}<a class="btn btn-primary" href="{DOCTORALIA}" target="_blank" rel="noopener" data-canal="doctoralia"><span>Reservar en línea en Doctoralia</span><i>{ic("arrow", 14, 2.2)}</i></a>
+      {hm}{widget}<a class="{dl_cls}" href="{DOCTORALIA}" target="_blank" rel="noopener" data-canal="doctoralia"><span>{dl_txt}</span><i>{ic("arrow", 14, 2.2)}</i></a>
     </div>"""
 
 
