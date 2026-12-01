@@ -42,7 +42,7 @@ function config(): array
     }
     $prod = ($c['entorno'] ?? 'pruebas') === 'produccion';
     return $c + [
-        'url_agenda' => $c['url_agenda'] ?? ($prod ? 'https://notificaciones.medsas.co' : 'https://socket.medsas.co:8001/notificaciones/envioConsumoAutoagendamiento'),
+        'url_agenda' => $c['url_agenda'] ?? ($prod ? 'https://notificaciones.medsas.co' : 'https://demo-notificaciones.medsas.co/notificaciones/envioConsumoAutoagendamiento'),
         'url_pacientes' => $c['url_pacientes'] ?? (($prod ? 'https://m.medsas.co' : 'https://demo.medsas.co') . '/interoperabilidad/Api/Controllers/Demograficos/crearPaciente.php'),
         'modalidad' => 1,
         'tipos_cita' => [],
