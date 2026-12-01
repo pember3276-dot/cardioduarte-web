@@ -35,7 +35,7 @@ function config(): array
         salir(503, ['activo' => false]);
     }
     $c = require $ruta;
-    foreach (['codigo_servicio', 'token', 'api_key', 'id_sede', 'id_usuario'] as $k) {
+    foreach (['codigo_servicio', 'token'] as $k) {
         if (empty($c[$k])) {
             salir(503, ['activo' => false]);
         }
@@ -177,6 +177,45 @@ function texto(string $s, int $max): string
 $c = config();
 date_default_timezone_set($c['zona']);
 $accion = $_GET['accion'] ?? '';
+
+// Modo de instalación: mientras id_sede sea 0, ?accion=diagnostico muestra sedes,
+// especialidades, profesionales (documento enmascarado) y tipos de cita. No muestra llaves.
+if (empty($c['id_sede'])) {
+    if ($accion !== 'diagnostico') {
+        salir(503, ['activo' => false]);
+    }
+    $out = ['entorno' => $c['entorno'] ?? 'pruebas', 'sedes' => []];
+    $sedes = agenda($c, 'listarSedes');
+    if (isset($sedes['mensaje']) || isset($sedes['error'])) {
+        salir(200, ['error_himed' => $sedes['mensaje'] ?? $sedes['error']]);
+    }
+    foreach ($sedes as $sd) {
+        if (!is_array($sd) || !isset($sd['idSede'])) continue;
+        $item = ['idSede' => $sd['idSede'], 'sede' => $sd['sede'] ?? '', 'especialidades' => []];
+        foreach (agenda($c, 'listarEspecialidades', ['idSede' => $sd['idSede']]) as $e) {
+            if (!is_array($e) || !isset($e['idEspecialidad'])) continue;
+            $us = [];
+            foreach (agenda($c, 'listarUsuarios', ['idEspecialidad' => (string) $e['idEspecialidad'], 'idSede' => $sd['idSede']]) as $u) {
+                if (!is_array($u) || !isset($u['idUsuario'])) continue;
+                $id = (string) $u['idUsuario'];
+                $us[] = ['usuario' => $u['usuario'] ?? '', 'documento' => str_repeat('•', max(0, strlen($id) - 3)) . substr($id, -3),
+                    'coincide_con_config' => $id === (string) ($c['id_usuario'] ?? '')];
+            }
+            $item['especialidades'][] = ['idEspecialidad' => $e['idEspecialidad'], 'descripcion' => $e['descripcion'] ?? '', 'profesionales' => $us];
+        }
+        $out['sedes'][] = $item;
+    }
+    if (!empty($c['id_usuario'])) {
+        $out['tipos_cita'] = agenda($c, 'listarTiposCitas', ['idUsuario' => (string) $c['id_usuario']]);
+    }
+    $out['api_key_demograficos'] = empty($c['api_key']) ? 'falta' : 'configurada';
+    salir(200, $out);
+}
+foreach (['api_key', 'id_usuario'] as $k) {
+    if (empty($c[$k])) {
+        salir(503, ['activo' => false]);
+    }
+}
 
 if (!empty($_SERVER['HTTP_ORIGIN']) && rtrim($_SERVER['HTTP_ORIGIN'], '/') !== rtrim($c['origen'], '/')) {
     salir(403, ['ok' => false]);

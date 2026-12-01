@@ -14,6 +14,11 @@ Hace de intermediario entre la web y las API de HiMed para que las llaves nunca 
 
 Si falta el archivo de configuración o alguna llave, `agenda.php` responde 503 y la web solo muestra el botón de Doctoralia.
 
+## Modo de instalación
+Mientras `id_sede` sea 0, `agenda.php` solo responde `?accion=diagnostico`: lista sedes, especialidades,
+profesionales (documento enmascarado, y si coincide con `id_usuario`) y tipos de cita. No muestra llaves.
+Con eso se llena `id_sede` (y `tipos_cita` si se quieren limitar). Después el diagnóstico queda apagado.
+
 ## Qué hace
 - `GET ?accion=horarios`: horarios libres (consultarDisponibilidad), cache de 60 s.
 - `GET ?accion=tipos`: tipos de cita (listarTiposCitas), cache de 1 h.
