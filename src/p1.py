@@ -245,7 +245,7 @@ def page():
     <h2>Le esperamos sobre la Avenida El Poblado</h2>
     <ul class="ilist">
       <li><i>{ic("pin", 18)}</i><div><b>Dirección</b><span>{dir_link(DIR1 + "<br>" + DIR2)}<br>{DIR3}</span>{como_llegar()}</div></li>
-      <li><i>{ic("clock", 18)}</i><div><b>Horario</b><span>Lunes a viernes, 7:00 a. m. a 5:00 p. m. {tag("Validar")}</span></div></li>
+      <li><i>{ic("clock", 18)}</i><div><b>Horario</b><span>Lunes a jueves, 7:30 a. m. a 5:00 p. m.; viernes, 7:30 a. m. a 4:30 p. m.</span></div></li>
       <li><i>{ic("phone", 18)}</i><div><b>WhatsApp y teléfono</b><span><a href="tel:+573187984545">{TEL}</a></span></div></li>
       <li><i>{ic("mail", 18)}</i><div><b>Correo</b><span><a href="mailto:{MAIL}">{MAIL}</a> · {WEB}</span></div></li>
     </ul>
