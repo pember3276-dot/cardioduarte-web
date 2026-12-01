@@ -68,11 +68,16 @@ function himed(string $url, array $cuerpo): array
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 8,
-        CURLOPT_TIMEOUT => 20,
+        CURLOPT_TIMEOUT => ($_GET['accion'] ?? '') === 'diagnostico' ? 45 : 20,
     ]);
     $resp = curl_exec($ch);
     $codigo = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $red = ['error_curl' => curl_error($ch), 'segundos' => round((float) curl_getinfo($ch, CURLINFO_TOTAL_TIME), 1),
+        'host' => parse_url($url, PHP_URL_HOST), 'ruta' => parse_url($url, PHP_URL_PATH), 'ip' => curl_getinfo($ch, CURLINFO_PRIMARY_IP)];
     curl_close($ch);
+    if (($resp === false || $codigo === 0) && ($_GET['accion'] ?? '') === 'diagnostico') {
+        salir(502, ['ok' => false, 'diagnostico_red' => $red]);
+    }
     $secretos = array_filter([$cuerpo['codigo_servicio'] ?? '', $cuerpo['token'] ?? '', $cuerpo['api_key'] ?? ''], 'strlen');
     $GLOBALS['ultima_respuesta'] = ['http' => $codigo, 'cuerpo' => mb_substr(str_replace($secretos, '[oculto]', (string) $resp), 0, 800)];
     if ($resp === false || $codigo === 0) {
