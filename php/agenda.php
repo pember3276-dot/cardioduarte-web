@@ -41,6 +41,10 @@ function config(): array
         }
     }
     $prod = ($c['entorno'] ?? 'pruebas') === 'produccion';
+    // Si url_agenda trae solo el dominio, se completa con la ruta del servicio (indicada por soporte HiMed).
+    if (!empty($c['url_agenda']) && in_array(parse_url($c['url_agenda'], PHP_URL_PATH) ?? '', ['', '/'], true)) {
+        $c['url_agenda'] = rtrim($c['url_agenda'], '/') . '/notificaciones/envioConsumoAutoagendamiento';
+    }
     return $c + [
         'url_agenda' => $c['url_agenda'] ?? ($prod ? 'https://notificaciones.medsas.co' : 'https://demo-notificaciones.medsas.co/notificaciones/envioConsumoAutoagendamiento'),
         'url_pacientes' => $c['url_pacientes'] ?? (($prod ? 'https://m.medsas.co' : 'https://demo.medsas.co') . '/interoperabilidad/Api/Controllers/Demograficos/crearPaciente.php'),
