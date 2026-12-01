@@ -310,7 +310,8 @@ if ($accion === 'reservar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     limite($c);
 
     // 1. ¿El horario sigue libre?
-    $libres = horarios($c, $df, $df);
+    // HiMed no devuelve nada si fechaInicial = fechaFinal: se consulta hasta el día siguiente y se filtra.
+    $libres = array_filter(horarios($c, $df, $df->modify('+1 day')), fn($s) => $s['fecha'] === $df->format('Y-m-d'));
     if (!in_array($hora, array_column($libres, 'hora'), true)) {
         salir(409, ['ok' => false, 'mensaje' => 'Ese horario acaba de ocuparse. Por favor elija otro.']);
     }
