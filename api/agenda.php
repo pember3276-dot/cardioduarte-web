@@ -183,6 +183,15 @@ function texto(string $s, int $max): string
 $c = config();
 date_default_timezone_set($c['zona']);
 $accion = $_GET['accion'] ?? '';
+$pruebas = ($c['entorno'] ?? 'pruebas') !== 'produccion';
+
+// Solo en el sandbox de HiMed (datos ficticios): ?sede=N&usuario=DOC permite probar con un
+// profesional de prueba sin editar himed-config.php. En producción se ignora.
+if ($pruebas && $accion !== 'diagnostico' && isset($_GET['sede'], $_GET['usuario'])
+    && ctype_digit((string) $_GET['sede']) && ctype_digit((string) $_GET['usuario'])) {
+    $c['id_sede'] = (int) $_GET['sede'];
+    $c['id_usuario'] = (string) $_GET['usuario'];
+}
 
 // Modo de instalación: mientras id_sede sea 0, ?accion=diagnostico muestra sedes,
 // especialidades, profesionales (documento enmascarado) y tipos de cita. No muestra llaves.
@@ -205,8 +214,14 @@ if (empty($c['id_sede'])) {
             foreach (agenda($c, 'listarUsuarios', ['idEspecialidad' => (string) $e['idEspecialidad'], 'idSede' => $sd['idSede']]) as $u) {
                 if (!is_array($u) || !isset($u['idUsuario'])) continue;
                 $id = (string) $u['idUsuario'];
-                $us[] = ['usuario' => $u['usuario'] ?? '', 'documento' => str_repeat('•', max(0, strlen($id) - 3)) . substr($id, -3),
+                $fila = ['usuario' => $u['usuario'] ?? '', 'documento' => $pruebas ? $id : str_repeat('•', max(0, strlen($id) - 3)) . substr($id, -3),
                     'coincide_con_config' => $id === (string) ($c['id_usuario'] ?? '')];
+                if ($pruebas) {
+                    // Sandbox: cuántas horas libres tiene en los próximos 30 días.
+                    $hoy = new DateTimeImmutable('today', new DateTimeZone($c['zona']));
+                    $fila['horas_libres_30_dias'] = count(horarios(['id_usuario' => $id, 'id_sede' => $sd['idSede']] + $c, $hoy, $hoy->modify('+30 days')));
+                }
+                $us[] = $fila;
             }
             $item['especialidades'][] = ['idEspecialidad' => $e['idEspecialidad'], 'descripcion' => $e['descripcion'] ?? '', 'profesionales' => $us];
         }
@@ -230,6 +245,13 @@ foreach (['api_key', 'id_usuario'] as $k) {
 
 if (!empty($_SERVER['HTTP_ORIGIN']) && rtrim($_SERVER['HTTP_ORIGIN'], '/') !== rtrim($c['origen'], '/')) {
     salir(403, ['ok' => false]);
+}
+
+if ($pruebas && $accion === 'citas_prueba' && ctype_digit((string) ($_GET['paciente'] ?? ''))) {
+    salir(200, ['citas' => agenda($c, 'citasPaciente', ['idPaciente' => (string) $_GET['paciente'], 'forma' => 'array'])]);
+}
+if ($pruebas && $accion === 'cancelar_prueba' && ctype_digit((string) ($_GET['cita'] ?? '')) && ctype_digit((string) ($_GET['paciente'] ?? ''))) {
+    salir(200, ['resultado' => agenda($c, 'cancelarCita', ['idCita' => (string) $_GET['cita'], 'idPaciente' => (string) $_GET['paciente']])]);
 }
 
 if ($accion === 'horarios' && $_SERVER['REQUEST_METHOD'] === 'GET') {
