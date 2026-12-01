@@ -42,7 +42,7 @@ function config(): array
     }
     $prod = ($c['entorno'] ?? 'pruebas') === 'produccion';
     return $c + [
-        'url_agenda' => $c['url_agenda'] ?? ($prod ? 'https://notificaciones.medsas.co' : 'https://demo-notificaciones.medsas.co'),
+        'url_agenda' => $c['url_agenda'] ?? ($prod ? 'https://notificaciones.medsas.co' : 'https://socket.medsas.co:8001/notificaciones/envioConsumoAutoagendamiento'),
         'url_pacientes' => $c['url_pacientes'] ?? (($prod ? 'https://m.medsas.co' : 'https://demo.medsas.co') . '/interoperabilidad/Api/Controllers/Demograficos/crearPaciente.php'),
         'modalidad' => 1,
         'tipos_cita' => [],
@@ -69,6 +69,8 @@ function himed(string $url, array $cuerpo): array
     $resp = curl_exec($ch);
     $codigo = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
+    $secretos = array_filter([$cuerpo['codigo_servicio'] ?? '', $cuerpo['token'] ?? '', $cuerpo['api_key'] ?? ''], 'strlen');
+    $GLOBALS['ultima_respuesta'] = ['http' => $codigo, 'cuerpo' => mb_substr(str_replace($secretos, '[oculto]', (string) $resp), 0, 800)];
     if ($resp === false || $codigo === 0) {
         salir(502, ['ok' => false, 'mensaje' => 'La agenda no responde en este momento. Intente de nuevo o escríbanos por WhatsApp.']);
     }
@@ -187,8 +189,9 @@ if (empty($c['id_sede'])) {
     $out = ['entorno' => $c['entorno'] ?? 'pruebas', 'sedes' => []];
     $sedes = agenda($c, 'listarSedes');
     if (isset($sedes['mensaje']) || isset($sedes['error'])) {
-        salir(200, ['error_himed' => $sedes['mensaje'] ?? $sedes['error']]);
+        salir(200, ['error_himed' => str_replace(array_filter([$c['codigo_servicio'], $c['token'], $c['api_key'] ?? ''], 'strlen'), '[oculto]', (string) json_encode($sedes['mensaje'] ?? $sedes['error'], JSON_UNESCAPED_UNICODE)), 'respuesta_listarSedes' => $GLOBALS['ultima_respuesta'] ?? null]);
     }
+    $crudo = $GLOBALS['ultima_respuesta'] ?? null;
     foreach ($sedes as $sd) {
         if (!is_array($sd) || !isset($sd['idSede'])) continue;
         $item = ['idSede' => $sd['idSede'], 'sede' => $sd['sede'] ?? '', 'especialidades' => []];
@@ -207,6 +210,10 @@ if (empty($c['id_sede'])) {
     }
     if (!empty($c['id_usuario'])) {
         $out['tipos_cita'] = agenda($c, 'listarTiposCitas', ['idUsuario' => (string) $c['id_usuario']]);
+    }
+    if (!$out['sedes']) {
+        // HiMed respondió algo que no son sedes: se muestra tal cual para diagnosticar (no contiene llaves).
+        $out['respuesta_listarSedes'] = $crudo;
     }
     $out['api_key_demograficos'] = empty($c['api_key']) ? 'falta' : 'configurada';
     salir(200, $out);
