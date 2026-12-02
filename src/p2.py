@@ -199,7 +199,7 @@ def page():
     <h2>Le esperamos en El Poblado</h2>
     <ul class="ilist">
       <li><i>{ic("pin", 20)}</i><div><b>Dirección</b><span>{DIR1}<br>{DIR2}<br>{DIR3}</span></div></li>
-      <li><i>{ic("clock", 20)}</i><div><b>Horario</b><span>Lunes a viernes, 7:00 a. m. a 5:00 p. m. {tag("Validar")}</span></div></li>
+      <li><i>{ic("clock", 20)}</i><div><b>Horario</b><span>Lunes a jueves, 7:30 a. m. a 5:00 p. m.; viernes, 7:30 a. m. a 4:30 p. m.</span></div></li>
       <li><i>{ic("phone", 20)}</i><div><b>WhatsApp y teléfono</b><span><a href="tel:+573187984545">{TEL}</a></span></div></li>
       <li><i>{ic("mail", 20)}</i><div><b>Correo</b><span><a href="mailto:{MAIL}">{MAIL}</a> · {WEB}</span></div></li>
     </ul>
@@ -219,7 +219,7 @@ def page():
   <div class="fcols">
     <div class="fbrand"><a class="brand" href="#inicio"><span class="logo"><i class="mark"></i></span><b>CARDIODUARTE</b></a>
       <p>Cardiología y ecocardiografía. {DOCTOR}, cardiólogo ecocardiografista, en El Poblado, Medellín.</p>
-      <p class="hours"><b>Horario</b>Lunes a viernes · 7:00 a. m. a 5:00 p. m. {tag("Validar")}</p></div>
+      <p class="hours"><b>Horario</b>Lunes a jueves · 7:30 a. m. a 5:00 p. m. · viernes · 7:30 a. m. a 4:30 p. m.</p></div>
     <div><b>Contacto</b><span>{DIR1}, {DIR2}, Medellín</span><a href="tel:+573187984545">{TEL}</a><a href="mailto:{MAIL}">{MAIL}</a><span>{WEB}</span></div>
     <nav aria-label="Enlaces"><b>Páginas</b>{"".join(f'<a href="{h}">{t}</a>' for h, t in NAV)}<a href="#cita">Agendar cita</a></nav>
     <nav aria-label="Servicios"><b>Servicios</b>{"".join(f'<a href="#servicios">{s[1]}</a>' for s in SERVICIOS[:6])}</nav>
