@@ -188,7 +188,10 @@ function texto(string $s, int $max): string
 $c = config();
 date_default_timezone_set($c['zona']);
 $accion = $_GET['accion'] ?? '';
-$pruebas = ($c['entorno'] ?? 'pruebas') !== 'produccion';
+// Las funciones de prueba solo se activan si la URL de HiMed es la del sandbox (demo-), no por la etiqueta
+// 'entorno': así un error al escribir 'produccion' no expone datos reales.
+$pruebas = ($c['entorno'] ?? 'pruebas') !== 'produccion'
+    && str_starts_with((string) parse_url($c['url_agenda'], PHP_URL_HOST), 'demo-');
 
 // Solo en el sandbox de HiMed (datos ficticios): ?sede=N&usuario=DOC permite probar con un
 // profesional de prueba sin editar himed-config.php. En producción se ignora.
