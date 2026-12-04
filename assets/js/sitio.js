@@ -108,6 +108,85 @@
     });
   });
 
+  /* Agenda en línea con HiMed (php/agenda.php). Si no responde, queda oculta y se usa Doctoralia. */
+  var hm = document.getElementById('agenda-himed');
+  if (hm && window.fetch) {
+    var api = hm.getAttribute('data-api');
+    var hDias = hm.querySelector('.hm-dias'), hHoras = hm.querySelector('.hm-horas'), hForm = hm.querySelector('.hm-form');
+    var hSel = hm.querySelector('.hm-sel'), hMsg = hm.querySelector('.hm-msg'), hOk = hm.querySelector('.hm-ok');
+    var elegido = null, dias = [];
+    var boton = function (txt, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.setAttribute('role', 'listitem'); return b; };
+    var marcar = function (cont, b) { cont.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); };
+    var verDia = function (d, b) {
+      marcar(hDias, b); hHoras.textContent = ''; hForm.hidden = true; elegido = null;
+      d.horas.forEach(function (h) {
+        var bh = boton(h.etiqueta, 'hm-h');
+        bh.addEventListener('click', function () {
+          marcar(hHoras, bh); elegido = { fecha: d.fecha, hora: h.hora };
+          hSel.textContent = 'Cita: ' + d.etiqueta + ', ' + h.etiqueta;
+          hForm.hidden = false; medir('agenda_himed_horario', hm);
+          hForm.querySelector('input,select').focus({ preventScroll: true });
+        });
+        hHoras.appendChild(bh);
+      });
+    };
+    var cargarHorarios = function () {
+      return fetch(api + '?accion=horarios', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        hDias.textContent = ''; hHoras.textContent = '';
+        if (!j || !j.activo) return false;
+        dias = j.dias || [];
+        if (!dias.length) { hHoras.innerHTML = '<p class="hm-vacio">Por ahora no hay horarios libres en línea. Escríbanos por WhatsApp o reserve en Doctoralia.</p>'; return true; }
+        dias.slice(0, 14).forEach(function (d, i) {
+          var b = boton(d.etiqueta, 'hm-d');
+          b.addEventListener('click', function () { verDia(d, b); });
+          hDias.appendChild(b);
+          if (i === 0) verDia(d, b);
+        });
+        return true;
+      });
+    };
+    cargarHorarios().then(function (ok) {
+      if (!ok) return;
+      hm.hidden = false;
+      fetch(api + '?accion=tipos', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var t = j && j.tipos || [];
+        if (t.length < 2) { if (t.length === 1) hForm.dataset.tipo = t[0].id; return; }
+        var s = document.getElementById('h-tipo');
+        t.forEach(function (x) { var o = document.createElement('option'); o.value = x.id; o.textContent = x.nombre; s.appendChild(o); });
+        hm.querySelector('.hm-tipo').hidden = false;
+      });
+    }).catch(function () {});
+    hForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!elegido) return;
+      hForm.querySelectorAll('[data-e]').forEach(function (x) { x.textContent = ''; });
+      var fd = new FormData(hForm), d = { fecha: elegido.fecha, hora: elegido.hora };
+      fd.forEach(function (v, k) { d[k] = v; });
+      d.autorizacion = document.getElementById('h-ok').checked;
+      if (!d.tipo_cita && hForm.dataset.tipo) d.tipo_cita = hForm.dataset.tipo;
+      var btn = hForm.querySelector('button[type=submit]');
+      btn.disabled = true; hMsg.textContent = 'Agendando su cita…';
+      fetch(api + '?accion=reservar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (res) {
+          btn.disabled = false; var j = res.j || {};
+          if (j.ok) {
+            medir('agenda_himed_reserva', hm);
+            hDias.hidden = hHoras.hidden = hForm.hidden = true; hm.querySelector('.hm-t').hidden = true;
+            hOk.innerHTML = '<b>¡Listo! Su cita quedó agendada.</b><p></p><p class="hm-rec"></p><p>Le esperamos 15 minutos antes con su documento. Si necesita cambiarla, escríbanos por WhatsApp al 318 798 4545.</p>';
+            hOk.querySelector('p').textContent = j.fecha + ', ' + j.hora;
+            hOk.querySelector('.hm-rec').textContent = j.recomendacion || '';
+            hOk.hidden = false; hOk.focus();
+            return;
+          }
+          hMsg.textContent = j.mensaje || 'No pudimos agendar su cita. Escríbanos por WhatsApp.';
+          if (j.errores) for (var k in j.errores) { var x = hForm.querySelector('[data-e="' + k + '"]'); if (x) x.textContent = j.errores[k]; }
+          if (res.s === 409) cargarHorarios();
+        })
+        .catch(function () { btn.disabled = false; hMsg.textContent = 'No hay conexión con la agenda. Intente de nuevo o escríbanos por WhatsApp.'; });
+    });
+  }
+
   /* Formulario de cita */
   var f = document.getElementById('form-cita');
   if (!f) return;

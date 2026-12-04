@@ -154,6 +154,9 @@ ALARMA = ("Dolor u opresión en el pecho, falta de aire repentina, desmayo o pal
 # mientras esté vacío, la web muestra solo el botón al perfil.
 DOCTORALIA = "https://www.doctoralia.co/perfil/nestor-ricardo-duarte-suarez"
 DOCTORALIA_WIDGET = ""
+# Agenda de HiMed dentro de la web (php/agenda.php en Hostinger). Activar solo cuando
+# himed-config.php esté instalado en Hostinger y los horarios configurados en HiMed Web.
+HIMED_AGENDA = False
 
 PASOS = [
     ("Reserve o escríbanos", "Elija día y hora en la agenda en línea, o escríbanos por WhatsApp o con el formulario. Cuéntenos qué necesita y si tiene orden médica."),
@@ -177,7 +180,7 @@ FAQ = [
     ("¿Qué debo llevar el día de la cita?", "Documento de identidad, la orden médica y la autorización si su póliza o prepagada la exige, y sus exámenes y la lista de medicamentos actuales."),
     ("¿Necesito orden médica?", "Para la consulta particular no. Para exámenes cubiertos por su aseguradora, normalmente sí: confírmelo con su póliza o prepagada antes de la cita."),
     ("¿Dónde están ubicados?", f"{DIR1}, {DIR2}. {DIR3}"),
-    ("¿Cuál es el horario de atención?", f"Lunes a viernes, de 7:00 a. m. a 5:00 p. m. {tag('Validar')}"),
+    ("¿Cuál es el horario de atención?", "Lunes a jueves, de 7:30 a. m. a 5:00 p. m., y viernes, de 7:30 a. m. a 4:30 p. m."),
 ]
 
 CRED = [

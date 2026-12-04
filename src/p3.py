@@ -166,7 +166,8 @@ def page():
     <div class="bk-l">
       <figure class="bk-ph reveal">{pic("recepcion", ALT["recepcion"], pos="50% 30%")}</figure>
       <div class="hours-box"><h3>Horario de atención</h3>
-        <p><span>Lunes a viernes</span><b>7:00 a. m. – 5:00 p. m.</b></p>
+        <p><span>Lunes a jueves</span><b>7:30 a. m. – 5:00 p. m.</b></p>
+        <p><span>Viernes</span><b>7:30 a. m. – 4:30 p. m.</b></p>
         {tag("Validar")}</div>
       <a class="phone-box" href="tel:+573187984545"><span>{ic("phone", 22, 1.8)}</span><div><small>WhatsApp y teléfono</small><b>{TEL}</b></div></a>
       <div class="addr"><span>{ic("pin", 20, 1.8)}</span><p><b>{DIR1}</b><br>{DIR2}<br>{DIR3}<br><a href="{MAPS}" target="_blank" rel="noopener">Abrir en Google Maps</a> · <a href="mailto:{MAIL}">{MAIL}</a></p></div>
@@ -202,7 +203,7 @@ def page():
   <div class="fband"><div class="wrap fband-in">
     <div><b>Escríbanos</b><a href="{WA}" target="_blank" rel="noopener">{WA_ICON}WhatsApp {TEL}</a></div>
     <a class="brand fb-brand" href="#inicio"><span class="logo"><i class="mark"></i></span><b>CARDIODUARTE</b></a>
-    <div class="fb-r"><b>Horario</b><span>Lunes a viernes · 7:00 a. m. a 5:00 p. m.</span></div>
+    <div class="fb-r"><b>Horario</b><span>Lunes a jueves · 7:30 a. m. a 5:00 p. m. · viernes · 7:30 a. m. a 4:30 p. m.</span></div>
   </div></div>
   <div class="fmain"><div class="wrap">
     <div class="fcols">

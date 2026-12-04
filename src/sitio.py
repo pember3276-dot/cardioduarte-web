@@ -117,7 +117,7 @@ def cita(sel, titulo="Pida su cita"):
     <h2>{titulo}</h2>
     <ul class="ilist">
       <li><i>{ic("pin", 18)}</i><div><b>Dirección</b><span>{dir_link(DIR1 + "<br>" + DIR2)}<br>{DIR3}</span>{como_llegar()}</div></li>
-      <li><i>{ic("clock", 18)}</i><div><b>Horario</b><span>Lunes a viernes, 7:00 a. m. a 5:00 p. m.</span></div></li>
+      <li><i>{ic("clock", 18)}</i><div><b>Horario</b><span>Lunes a jueves, 7:30 a. m. a 5:00 p. m.; viernes, 7:30 a. m. a 4:30 p. m.</span></div></li>
       <li><i>{ic("phone", 18)}</i><div><b>WhatsApp y teléfono</b><span><a href="tel:+573187984545">{TEL}</a></span></div></li>
       <li><i>{ic("mail", 18)}</i><div><b>Correo</b><span><a href="mailto:{MAIL}">{MAIL}</a></span></div></li>
     </ul>
@@ -200,8 +200,10 @@ def org():
         "hasMap": datos.MAPS.replace("&amp;", "&"),
         "geo": {"@type": "GeoCoordinates", "latitude": datos.LAT, "longitude": datos.LNG},
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification",
-                                       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                                       "opens": "07:00", "closes": "17:00"}],
+                                       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
+                                       "opens": "07:30", "closes": "17:00"},
+                                      {"@type": "OpeningHoursSpecification",
+                                       "dayOfWeek": ["Friday"], "opens": "07:30", "closes": "16:30"}],
         "contactPoint": {"@type": "ContactPoint", "contactType": "citas", "telephone": "+57 318 798 4545",
                          "email": MAIL, "availableLanguage": "es"},
         "paymentAccepted": "Efectivo, transferencia, pólizas y medicina prepagada",
@@ -466,7 +468,7 @@ def llms_txt():
 > Consultorio de cardiología y ecocardiografía del {DOCTOR}, cardiólogo ecocardiografista con más de 15 años de trayectoria, en la Avenida El Poblado, sector San Diego, Medellín (Colombia). Atiende adultos particulares, con póliza o con medicina prepagada, según cobertura.
 
 - Dirección: {DIR2}, {DIR1}, Avenida El Poblado, sector San Diego, Medellín, Antioquia, {datos.CP}
-- Horario: lunes a viernes, 7:00 a. m. a 5:00 p. m.
+- Horario: lunes a jueves, 7:30 a. m. a 5:00 p. m.; viernes, 7:30 a. m. a 4:30 p. m.
 - Teléfono y WhatsApp: +57 {TEL}
 - Correo: {MAIL}
 - Agenda en línea: {datos.DOCTORALIA}
@@ -634,6 +636,9 @@ def generar(destino):
         (base / "llms.txt").write_text(llms_txt(), encoding="utf-8")
         (base / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
         (base / ".htaccess").write_text(HTACCESS, encoding="utf-8")
+        # Intermediario de la agenda de HiMed (las llaves van fuera de public_html, ver php/LEEME.md)
+        (base / "api").mkdir(exist_ok=True)
+        shutil.copy2(ROOT / "php" / "agenda.php", base / "api" / "agenda.php")
         # solo los recursos que usa la web oficial
         usados = set()
         for html in out.values():
