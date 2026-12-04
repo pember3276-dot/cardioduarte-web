@@ -72,6 +72,7 @@ th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vert
 th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;background:var(--field)}
 tr:last-child td{border-bottom:0}
 td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+td:last-child{white-space:nowrap}
 td.vacio{text-align:center;color:var(--muted);padding:30px}
 .tit{font-weight:600;text-decoration:none;color:var(--head);display:block}
 .tit:hover{text-decoration:underline}
@@ -92,7 +93,7 @@ td small{color:var(--muted)}
 .barra+textarea{border-radius:0 0 8px 8px}
 .cuerpo{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.6;min-height:320px}
 .sw{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
-.sw input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal)}
+.sw input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--teal)}
 .sw span{display:grid;gap:2px}
 .sw small{color:var(--muted);font-size:.82rem}
 .sw.off{cursor:default}
