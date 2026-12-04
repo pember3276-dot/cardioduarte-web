@@ -1,8 +1,9 @@
 """Web publicada de CARDIODUARTE (diseño de la Opción 1).
 
-Genera en la raíz del repositorio:
+Genera en la raíz del repositorio (y en dist/hostinger/ la web oficial):
 - index.html                      portada (la Opción 1 en modo publicación)
 - <micrositio>/index.html         una página por servicio, el Chequeo Ejecutivo y el doctor
+- blog/ y blog/<entrada>/          blog y pódcast (src/blog.py, contenido/blog/*.md)
 - 404.html, sitemap.xml, robots.txt
 """
 from pathlib import Path
@@ -606,6 +607,8 @@ def generar(destino):
     datos.PROD = True
     datos.INDEXABLE = oficial
     limpiar_datos()
+    import blog
+    bl = blog.paginas()   # primero: si hay entradas publicadas, agrega «Blog» al menú de todas las páginas
     out = {"index.html": portada()}
     for t in KW:
         out[f"{SLUG[t]}/index.html"] = micrositio(t)
@@ -613,6 +616,7 @@ def generar(destino):
     out[f"{DOC_SLUG}/index.html"] = doctor()
     for slug in LEGAL_TXT:
         out[f"{slug}/index.html"] = legal(slug)
+    out.update(bl)
     out["404.html"] = pagina_404()
     if oficial:
         css = css_en_linea()
@@ -638,12 +642,12 @@ def generar(destino):
         # solo los recursos que usa la web oficial
         usados = set()
         for html in out.values():
-            usados |= set(re.findall(r'assets/img/([\w.-]+)', html))
+            usados |= set(re.findall(r'assets/img/([\w.-]+\.\w+)', html))
         for c in ("comun.css", "opcion-1.css"):
             usados |= set(re.findall(r"img/([\w.-]+)", (ROOT / "assets/css" / c).read_text()))
         usados |= set(re.findall(r"/assets/img/([\w.-]+)", css))
         fuentes = ["assets/fonts/geist-latin.woff2", "assets/fonts/inter-latin.woff2"]
-        for rel in ["assets/js/sitio.js"] + fuentes + [f"assets/img/{n}" for n in sorted(usados)]:
+        for rel in ["assets/js/sitio.js"] + fuentes + [f"assets/img/{n}" for n in sorted(usados)] + sorted(blog.IMGS):
             (base / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, base / rel)
     datos.PROD = False
