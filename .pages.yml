@@ -38,6 +38,7 @@ content:
         options:
           values:
             - { value: articulo, label: Artículo }
+            - { value: video, label: Video }
             - { value: podcast, label: Episodio de pódcast }
       - name: titulo
         label: Título
@@ -69,6 +70,7 @@ content:
             - { value: prevencion, label: Prevención }
             - { value: sintomas, label: Síntomas }
             - { value: tratamientos, label: Tratamientos }
+            - { value: video, label: Videos }
             - { value: podcast, label: Pódcast }
       - name: imagen
         label: Foto de portada
@@ -83,14 +85,14 @@ content:
         options:
           maxlength: 140
       - name: audio
-        label: Enlace del episodio (solo pódcast)
-        description: Pegue el enlace del episodio en Spotify (open.spotify.com/episode/…) o en YouTube.
+        label: Enlace del video o del episodio
+        description: Solo para videos y pódcast. Pegue el enlace de YouTube (videos) o de Spotify o YouTube (pódcast).
         type: string
         pattern:
           regex: '^$|^https://(open\.spotify\.com|(www\.)?youtube\.com|youtu\.be)/.+$'
           message: Use un enlace de Spotify o de YouTube.
       - name: duracion
-        label: Duración (solo pódcast)
+        label: Duración (videos y pódcast)
         description: Por ejemplo, 18 min.
         type: string
         options:

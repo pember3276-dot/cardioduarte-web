@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CARPETA = ROOT / "contenido" / "blog"
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 CATEGORIAS = {"examenes": "Exámenes", "prevencion": "Prevención", "sintomas": "Síntomas", "tratamientos": "Tratamientos",
-              "podcast": "Pódcast"}
+              "podcast": "Pódcast", "video": "Videos"}
+TIPOS = [("articulo", "Artículos"), ("video", "Videos"), ("podcast", "Pódcast")]
 NAV_ITEM = ("blog/", "Blog")
 
 CSS = """
@@ -78,6 +79,7 @@ CSS = """
 .compartir a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;background:var(--white);color:var(--ink)}
 """
 
+VID = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>'
 PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
 MIC = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
 
@@ -178,6 +180,9 @@ def tipo_chip(e):
     if e["tipo"] == "podcast":
         dur = f' · {H.escape(str(e["duracion"]))}' if e.get("duracion") else ""
         return f'<span class="bl-tipo pod">{MIC}Pódcast{dur}</span>'
+    if e["tipo"] == "video":
+        dur = f' · {H.escape(str(e["duracion"]))}' if e.get("duracion") else ""
+        return f'<span class="bl-tipo pod">{VID}Video{dur}</span>'
     return f'<span class="bl-tipo">Artículo · {e["lectura"]}</span>'
 
 
@@ -209,26 +214,24 @@ def listado(entradas):
     datos.R = "../"
     datos.META = {"path": "blog/", "img": "dr-duarte",
                   "title": "Blog y pódcast de cardiología | CARDIODUARTE",
-                  "desc": "Artículos y episodios del Dr. Néstor Ricardo Duarte Suárez para entender su corazón, sus exámenes y cómo cuidarlo.",
+                  "desc": "Artículos, videos y pódcast del Dr. Néstor Ricardo Duarte Suárez para entender su corazón, sus exámenes y cómo cuidarlo.",
                   "ld": {"@context": "https://schema.org", "@graph": [
                       sitio.org(), {"@type": "Blog", "name": "Blog CARDIODUARTE", "url": f"{SITE}/blog/", "inLanguage": "es-CO",
                                     "publisher": {"@id": f"{SITE}/#clinica"}}, sitio.crumbs_ld("Blog", "blog/")]}}
     dest, resto = entradas[0], entradas[1:]
-    hay_pod = any(e["tipo"] == "podcast" for e in entradas)
-    hay_art = any(e["tipo"] != "podcast" for e in entradas)
+    presentes = [(k, t) for k, t in TIPOS if any(e["tipo"] == k for e in entradas)]
     filtros = ""
-    if hay_pod and hay_art:
+    if len(presentes) > 1:   # el filtro solo aparece si hay más de un tipo publicado
         filtros = ('<div class="bl-filtros" role="group" aria-label="Filtrar"><button type="button" data-f="todo" aria-pressed="true">Todo</button>'
-                   '<button type="button" data-f="articulo" aria-pressed="false">Artículos</button>'
-                   '<button type="button" data-f="podcast" aria-pressed="false">Pódcast</button></div>')
+                   + "".join(f'<button type="button" data-f="{k}" aria-pressed="false">{t}</button>' for k, t in presentes) + '</div>')
     script = """<script>document.querySelectorAll('.bl-filtros button').forEach(function(b){b.addEventListener('click',function(){
 document.querySelectorAll('.bl-filtros button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
 var t=b.dataset.f;document.querySelectorAll('[data-tipo]').forEach(function(c){c.hidden=t!=='todo'&&c.dataset.tipo!==t})})})</script>"""
     grid = f'<div class="bl-grid">{"".join(tarjeta(e) for e in resto)}</div>' if resto else ""
     body = sitio.crumbs("Blog") + f"""
 <section class="sec bl-top"><div class="wrap">
-  <div class="head-row"><div>{chip("Blog y pódcast")}<h1 class="bl-h1">Entienda su corazón</h1>
-    <p class="lead">Artículos y episodios del {DOCTOR} para resolver dudas frecuentes sobre exámenes, prevención y cuidado del corazón.</p></div></div>
+  <div class="head-row"><div>{chip("Blog, videos y pódcast")}<h1 class="bl-h1">Entienda su corazón</h1>
+    <p class="lead">Artículos, videos y episodios del {DOCTOR} para resolver dudas frecuentes sobre exámenes, prevención y cuidado del corazón.</p></div></div>
   {filtros}
   {tarjeta(dest, True)}
   {grid}
@@ -242,16 +245,22 @@ def entrada(e):
     datos.R = "../../"
     url = f"{SITE}/blog/{e['slug']}/"
     pod = e["tipo"] == "podcast"
+    vid = e["tipo"] == "video"
+    medio = pod or vid
     titulo = H.escape(e["titulo"])
     img_abs = f"{SITE}/{str(e.get('imagen') or 'assets/img/dr-duarte.jpg').lstrip('/')}"
-    ld_e = {"@type": "PodcastEpisode" if pod else "BlogPosting",
+    ld_e = {"@type": "PodcastEpisode" if pod else "VideoObject" if vid else "BlogPosting",
             "headline": e["titulo"], "name": e["titulo"], "description": e["resumen"], "datePublished": e["fecha"],
             "dateModified": e["fecha_revision"], "url": url, "image": img_abs, "inLanguage": "es-CO",
             "author": {"@id": f"{SITE}/#doctor"}, "publisher": {"@id": f"{SITE}/#clinica"}}
-    if not pod:
+    if not medio:
         ld_e["reviewedBy"] = {"@id": f"{SITE}/#doctor"}
     if pod and e.get("audio"):
         ld_e["associatedMedia"] = {"@type": "MediaObject", "contentUrl": str(e["audio"])}
+    if vid:
+        ld_e.update({"uploadDate": e["fecha"], "thumbnailUrl": img_abs})
+        if embed(e.get("audio"))[0]:
+            ld_e["embedUrl"] = embed(e.get("audio"))[0].split("?")[0]
     cat = CATEGORIAS.get(str(e.get("categoria") or ""), "Blog")
     datos.META = {"path": f"blog/{e['slug']}/", "img": "dr-duarte", "title": f"{e['titulo']} | CARDIODUARTE",
                   "desc": e["resumen"], "ld": {"@context": "https://schema.org", "@graph": [
@@ -261,13 +270,14 @@ def entrada(e):
                           {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{SITE}/blog/"},
                           {"@type": "ListItem", "position": 3, "name": e["titulo"], "item": url}]}]}}
     player = ""
-    src, alto = embed(e.get("audio")) if pod else ("", 0)
+    src, alto = embed(e.get("audio")) if medio else ("", 0)
     if src:
-        player = (f'<div class="player" data-src="{src}" data-alto="{alto}"><button type="button" aria-label="Escuchar el episodio">{PLAY}</button>'
-                  f'<div><b>Escuchar el episodio</b><small>{H.escape(str(e.get("duracion") or ""))}'
+        accion = "Ver el video" if vid else "Escuchar el episodio"
+        player = (f'<div class="player" data-src="{src}" data-alto="{alto}" data-ev="{"ver_video" if vid else "escuchar_podcast"}"><button type="button" aria-label="{accion}">{PLAY}</button>'
+                  f'<div><b>{accion}</b><small>{H.escape(str(e.get("duracion") or ""))}'
                   f'{" · " if e.get("duracion") else ""}<a href="{H.escape(str(e["audio"]))}" target="_blank" rel="noopener">abrir en la aplicación</a></small></div></div>')
     q = H.escape(e["titulo"], quote=True).replace(" ", "%20")
-    portada = "" if pod else f'<div class="art-cover">{foto(e, eager=True)}</div>'
+    portada = "" if medio else f'<div class="art-cover">{foto(e, eager=True)}</div>'
     body = f"""<nav class="crumbs wrap" aria-label="Ruta"><a href="{datos.R}">Inicio</a><span aria-hidden="true">/</span><a href="../">Blog</a><span aria-hidden="true">/</span><span aria-current="page">{cat}</span></nav>
 <article>
   <header class="art"><div class="art-head">{tipo_chip(e)}<h1>{titulo}</h1><p class="lead">{H.escape(e["resumen"])}</p>
@@ -287,8 +297,8 @@ def entrada(e):
         # El reproductor (Spotify o YouTube) solo se carga cuando el paciente toca «Escuchar»: no pesa en la velocidad.
         script = """<script>(function(){var p=document.querySelector('.player');if(!p)return;p.querySelector('button').addEventListener('click',function(){
 var f=document.createElement('iframe');f.className='player-frame';f.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture';
-f.title='Reproductor del episodio';f.src=p.dataset.src;if(p.dataset.alto==='0')f.classList.add('video');
-(window.dataLayer=window.dataLayer||[]).push({event:'escuchar_podcast',pagina:location.pathname});p.replaceWith(f)},{once:true})})()</script>"""
+f.title='Reproductor';f.src=p.dataset.src;if(p.dataset.alto==='0')f.classList.add('video');
+(window.dataLayer=window.dataLayer||[]).push({event:p.dataset.ev,pagina:location.pathname});p.replaceWith(f)},{once:true})})()</script>"""
     return con_css(sitio.page(body + script))
 
 
