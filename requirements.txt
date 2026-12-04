@@ -1,3 +1,0 @@
-PyYAML>=6
-Markdown>=3.5
-Pillow>=10

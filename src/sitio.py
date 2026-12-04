@@ -3,7 +3,7 @@
 Genera en la raíz del repositorio (y en dist/hostinger/ la web oficial):
 - index.html                      portada (la Opción 1 en modo publicación)
 - <micrositio>/index.html         una página por servicio, el Chequeo Ejecutivo y el doctor
-- blog/ y blog/<entrada>/          blog y pódcast (src/blog.py, contenido/blog/*.md)
+- admin/                          panel del blog (php/blog/) y sus plantillas (src/blog.py)
 - 404.html, sitemap.xml, robots.txt
 """
 from pathlib import Path
@@ -608,7 +608,8 @@ def generar(destino):
     datos.INDEXABLE = oficial
     limpiar_datos()
     import blog
-    bl = blog.paginas()   # primero: si hay entradas publicadas, agrega «Blog» al menú de todas las páginas
+    if datos.BLOG_ACTIVO and blog.NAV_ITEM not in datos.NAV:   # «Blog» en el menú de todas las páginas
+        datos.NAV.insert(4, blog.NAV_ITEM)
     out = {"index.html": portada()}
     for t in KW:
         out[f"{SLUG[t]}/index.html"] = micrositio(t)
@@ -616,7 +617,6 @@ def generar(destino):
     out[f"{DOC_SLUG}/index.html"] = doctor()
     for slug in LEGAL_TXT:
         out[f"{slug}/index.html"] = legal(slug)
-    out.update(bl)
     out["404.html"] = pagina_404()
     if oficial:
         css = css_en_linea()
@@ -627,27 +627,37 @@ def generar(destino):
         f.write_text(html, encoding="utf-8")
     print(f"ok {destino}: {len(out)} páginas")
     if oficial:
-        urls = [""] + [p[:-len("index.html")] for p in out if p.endswith("/index.html")]
+        urls = [""] + [p[:-len("index.html")] for p in out if p.endswith("/index.html")] + (["blog/"] if datos.BLOG_ACTIVO else [])
         sm = "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{HOY}</lastmod><priority>{'1.0' if not u else '0.3' if u.rstrip('/') in LEGAL_TXT else '0.8'}</priority></url>\n" for u in urls)
         (base / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n', encoding="utf-8")
         # Clave de IndexNow (Bing/Yandex), verificada en public_html.
         (base / "ee8c76129b0867a01def5baa5347ea1e.txt").write_text("ee8c76129b0867a01def5baa5347ea1e", encoding="utf-8")
         (base / "llms.txt").write_text(llms_txt(), encoding="utf-8")
-        (base / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+        extra = f"Sitemap: {SITE}/sitemap-blog.xml\n" if datos.BLOG_ACTIVO else ""
+        (base / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n{extra}", encoding="utf-8")
         (base / ".htaccess").write_text(HTACCESS, encoding="utf-8")
         # Intermediario de la agenda de HiMed (las llaves van fuera de public_html, ver php/LEEME.md)
         (base / "api").mkdir(exist_ok=True)
         shutil.copy2(ROOT / "php" / "agenda.php", base / "api" / "agenda.php")
+        # Panel del blog (www.CARDIODUARTE.com/admin/) y las plantillas con que arma /blog/ (ver php/blog/LEEME.md)
+        shutil.copytree(ROOT / "php" / "blog", base / "admin", ignore=shutil.ignore_patterns("LEEME.md", "*.ejemplo.php"))
+        pl = {n: optimizar(h, css) for n, h in blog.plantillas().items()}
+        for n, h in pl.items():
+            (base / "admin" / "plantillas" / n).parent.mkdir(parents=True, exist_ok=True)
+            (base / "admin" / "plantillas" / n).write_text(h, encoding="utf-8")
+        (base / "admin" / "plantillas" / ".htaccess").write_text("Require all denied\n", encoding="utf-8")
         # solo los recursos que usa la web oficial
         usados = set()
-        for html in out.values():
+        semilla = [f.read_text(encoding="utf-8") for f in sorted((ROOT / "php/blog/semilla").glob("*.json"))]
+        for html in list(out.values()) + list(pl.values()) + semilla:
             usados |= set(re.findall(r'assets/img/([\w.-]+\.\w+)', html))
+        usados |= {n[:-4] + ".webp" for n in usados if n.endswith(".jpg") and (ROOT / "assets/img" / (n[:-4] + ".webp")).exists()}
         for c in ("comun.css", "opcion-1.css"):
             usados |= set(re.findall(r"img/([\w.-]+)", (ROOT / "assets/css" / c).read_text()))
         usados |= set(re.findall(r"/assets/img/([\w.-]+)", css))
         fuentes = ["assets/fonts/geist-latin.woff2", "assets/fonts/inter-latin.woff2"]
-        for rel in ["assets/js/sitio.js"] + fuentes + [f"assets/img/{n}" for n in sorted(usados)] + sorted(blog.IMGS):
+        for rel in ["assets/js/sitio.js"] + fuentes + [f"assets/img/{n}" for n in sorted(usados)]:
             (base / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, base / rel)
     datos.PROD = False
