@@ -82,7 +82,7 @@ def header():
     return f"""<header class="top"><div class="wrap bar">
   <a class="brand" href="{D.R or './'}" aria-label="CARDIODUARTE, inicio"><span class="logo"><i class="mark"></i></span><b>CARDIODUARTE</b></a>
   <nav class="main" aria-label="Principal">{nav}</nav>
-  <a class="btn btn-primary head-cta" href="#cita"><span>Agendar cita</span><i>{PLUS}</i></a>
+  <a class="btn btn-primary head-cta" href="{DOCTORALIA}" target="_blank" rel="noopener"><span>Agendar cita</span><i>{PLUS}</i></a>
   {menu_btn()}
 </div>{mnav()}</header>"""
 
@@ -94,7 +94,7 @@ def footer():
   <div class="fcols">
     <div class="fbrand"><a class="brand" href="{D.R or './'}"><span class="logo"><i class="mark"></i></span><b>CARDIODUARTE</b></a>
       <p>Cardiología y ecocardiografía. {DOCTOR}, cardiólogo ecocardiografista, en la Avenida El Poblado, sector San Diego, Medellín.</p>{linkedin_link("li-foot")}</div>
-    <nav aria-label="Enlaces"><b>Enlaces</b>{nav}<a href="{D.R}{DOC_SLUG}/">{DOCTOR}</a><a href="{D.R}{SLUG[CHQ]}/">Chequeo Ejecutivo</a><a href="#cita">Agendar cita</a></nav>
+    <nav aria-label="Enlaces"><b>Enlaces</b>{nav}<a href="{D.R}{DOC_SLUG}/">{DOCTOR}</a><a href="{D.R}{SLUG[CHQ]}/">Chequeo Ejecutivo</a><a href="{DOCTORALIA}" target="_blank" rel="noopener">Agendar cita</a></nav>
     <nav aria-label="Servicios"><b>Servicios</b>{svcs}</nav>
     <div><b>Visítenos</b>{dir_link(DIR1 + ", " + DIR2 + ", Medellín")}{como_llegar()}<a href="tel:+573187984545">{TEL}</a><a href="mailto:{MAIL}">{MAIL}</a><span>{WEB}</span></div>
   </div>
