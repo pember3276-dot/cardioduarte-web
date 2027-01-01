@@ -183,6 +183,65 @@ FAQ = [
     ("¿Cuál es el horario de atención?", "Lunes a jueves, de 7:30 a. m. a 5:00 p. m., y viernes, de 7:30 a. m. a 4:30 p. m."),
 ]
 
+# Preguntas propias de cada examen (micrositios). Se muestran antes de 2 preguntas generales
+# (cita y pólizas). BORRADOR: requiere visto bueno del Dr. Duarte antes de publicar.
+FAQ_SVC = {
+    "Consulta de cardiología": [
+        ("¿Cuándo debo consultar al cardiólogo?", "Si tiene dolor u opresión en el pecho con el esfuerzo, palpitaciones, falta de aire, hinchazón de las piernas, presión alta difícil de controlar o antecedentes familiares de enfermedad del corazón. También si su médico le encontró un soplo o un electrocardiograma alterado."),
+        ("¿Cuánto dura la consulta?", "Alrededor de 30 minutos. El Dr. Duarte revisa sus síntomas, antecedentes y exámenes previos, le examina y le explica el plan a seguir."),
+        ("¿Necesito orden médica para la consulta?", "Para la consulta particular no. Si va a usar su póliza o medicina prepagada, confirme con su entidad si exige orden o autorización."),
+        ("¿En la misma cita me pueden hacer exámenes?", "Muchos exámenes, como el electrocardiograma o el ecocardiograma, se hacen en el mismo consultorio. Según su caso y la disponibilidad, se pueden programar el mismo día o en una cita cercana."),
+    ],
+    "Ecocardiograma transtorácico": [
+        ("¿El ecocardiograma duele?", "No. Es un ultrasonido: se aplica un gel en el pecho y se desliza un transductor sobre la piel. No usa radiación ni agujas."),
+        ("¿Cuánto dura un ecocardiograma?", "Entre 30 y 40 minutos, aproximadamente."),
+        ("¿Qué muestra el ecocardiograma?", "El tamaño del corazón, la fuerza con la que bombea, el estado de las válvulas y el pericardio. Sirve para estudiar soplos, falta de aire, hipertensión o enfermedades de las válvulas."),
+        ("¿Cuándo me entregan el resultado?", "El mismo cardiólogo que hace el estudio lo interpreta y le explica el resultado al terminar."),
+    ],
+    "Ecocardiograma de estrés con ejercicio": [
+        ("¿Qué diferencia hay entre el eco de estrés y la prueba de esfuerzo?", "Ambos ponen a trabajar el corazón caminando en banda. La prueba de esfuerzo registra el electrocardiograma; el eco de estrés además toma imágenes del corazón antes y después del ejercicio, lo que permite ver cómo se mueve cada zona del músculo cardíaco."),
+        ("¿Cuánto dura el ecocardiograma de estrés con ejercicio?", "Cerca de una hora en total, incluyendo la preparación, el ejercicio y la recuperación."),
+        ("¿Cómo me preparo?", "Coma algo liviano 2 a 3 horas antes, venga con ropa deportiva y tenis, y pregunte antes si debe suspender algún medicamento para el corazón."),
+        ("¿Es seguro?", "Es un examen de uso habitual y se hace bajo vigilancia continua del especialista, que controla la presión, el ritmo y los síntomas durante todo el estudio."),
+    ],
+    "Ecocardiograma de estrés farmacológico": [
+        ("¿A quién se le hace el eco de estrés farmacológico?", "A quien no puede caminar o correr lo suficiente en la banda, por ejemplo por dolor en las rodillas o la cadera, problemas de equilibrio u otras limitaciones."),
+        ("¿Cómo funciona?", "Por una vena se aplica un medicamento que aumenta de forma controlada el trabajo del corazón, mientras se toman imágenes con el ecocardiógrafo."),
+        ("¿Debo venir acompañado?", "Sí, se recomienda venir con un acompañante."),
+        ("¿Cuánto dura?", "Cerca de una hora en total, incluyendo la preparación y la recuperación."),
+    ],
+    "Electrocardiograma": [
+        ("¿Cuánto dura un electrocardiograma?", "Unos 10 minutos. Se colocan electrodos adhesivos en el pecho, los brazos y las piernas, y el registro toma pocos segundos."),
+        ("¿El electrocardiograma duele?", "No. Solo registra la actividad eléctrica del corazón; no emite corriente ni radiación."),
+        ("¿Sirve como examen prequirúrgico?", "Sí. Es uno de los exámenes que más se piden antes de una cirugía o para un certificado de aptitud."),
+        ("¿Cómo me preparo?", "No aplique cremas ni aceites en el pecho ese día y use ropa fácil de retirar."),
+    ],
+    "Prueba de esfuerzo": [
+        ("¿Para qué sirve la prueba de esfuerzo?", "Para ver cómo responde el corazón al ejercicio, estudiar dolor en el pecho con el esfuerzo, medir su capacidad física o evaluar si puede iniciar un programa de deporte."),
+        ("¿Cuánto dura la prueba de esfuerzo?", "Entre 30 y 45 minutos en total; el tiempo en la banda depende de su condición física."),
+        ("¿Cómo me preparo?", "Coma algo liviano 2 a 3 horas antes, venga con ropa deportiva y tenis, y pregunte si debe suspender algún medicamento para el corazón."),
+        ("¿Qué diferencia hay con el ecocardiograma de estrés?", "La prueba de esfuerzo analiza el electrocardiograma durante el ejercicio; el ecocardiograma de estrés además toma imágenes del corazón. Su médico define cuál necesita."),
+    ],
+    "Holter de ritmo (24 a 48 h)": [
+        ("¿Para qué sirve el Holter?", "Registra el ritmo del corazón durante 24 a 48 horas para encontrar arritmias que no aparecen en un electrocardiograma corto, por ejemplo si siente palpitaciones, mareos o ha tenido desmayos."),
+        ("¿Puedo hacer mi vida normal con el Holter?", "Sí, y es lo ideal. Lo único que no puede hacer es mojar el equipo, así que báñese antes de la cita."),
+        ("¿Qué debo anotar mientras lo tengo puesto?", "La hora de cualquier síntoma (palpitaciones, mareo, dolor), además de las horas de sueño y actividad física. Eso ayuda a relacionar lo que siente con el registro."),
+        ("¿Cuándo lo devuelvo?", "Al día siguiente, o a las 48 horas si el estudio es de dos días."),
+    ],
+    "Monitoreo de presión arterial (MAPA)": [
+        ("¿Para qué sirve el MAPA?", "Mide la presión arterial de forma automática durante 24 horas, de día y de noche. Sirve para confirmar la hipertensión, descartar la que solo sube en consulta (bata blanca) y ver si el tratamiento funciona."),
+        ("¿Puedo dormir con el MAPA puesto?", "Sí. Las mediciones nocturnas son parte importante del estudio."),
+        ("¿Qué hago cuando el brazalete infla?", "Deje el brazo quieto y estirado, a la altura del corazón, hasta que termine la medición."),
+        ("¿Cuándo lo devuelvo?", "Al día siguiente, a la misma hora en que se lo colocaron."),
+    ],
+    "Chequeo Ejecutivo Cardiovascular": [
+        ("¿Qué incluye el Chequeo Ejecutivo Cardiovascular?", "Consulta de cardiología, ecocardiograma de estrés (con ejercicio o farmacológico, según el caso), Holter de 24 horas y monitoreo de presión arterial (MAPA)."),
+        ("¿A quién está dirigido?", "A adultos que quieren conocer el estado de su corazón, en especial si tienen antecedentes familiares, hipertensión, diabetes, colesterol alto, estrés laboral o van a iniciar actividad física intensa."),
+        ("¿Cuántas citas necesito?", "Los estudios se organizan en pocas citas en el mismo consultorio. Al final, el cardiólogo le explica todos los resultados en una sola conversación."),
+        ("¿Lo cubre mi póliza o prepagada?", "El chequeo es un programa para pacientes particulares. Algunos estudios pueden estar cubiertos por separado según su entidad: escríbanos y le orientamos."),
+    ],
+}
+
 CRED = [
     ("Especialidad", "Cardiología · Ecocardiografía"),
     ("Formación", f"Universidad y año de cada título {tag('Por completar')}"),
