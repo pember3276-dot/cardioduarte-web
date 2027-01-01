@@ -225,6 +225,11 @@ def crumbs_ld(name, path):
         {"@type": "ListItem", "position": 2, "name": name, "item": f"{SITE}/{path}"}]}
 
 
+def faq_de(t):
+    """Preguntas del examen + cómo pedir cita y pólizas."""
+    return D.FAQ_SVC.get(t, []) + FAQ[:2]
+
+
 def faq_ld(items):
     import re
     return {"@type": "FAQPage", "mainEntity": [
@@ -260,7 +265,7 @@ def micrositio(t):
             {"@type": "MedicalProcedure" if t == "Consulta de cardiología" else "MedicalTest",
              "name": t, "description": d, "url": f"{SITE}/{slug}/",
              "relevantSpecialty": "Cardiovascular", "provider": {"@id": f"{SITE}/#clinica"}},
-            crumbs_ld(t, f"{slug}/"), faq_ld(FAQ[:4])]},
+            crumbs_ld(t, f"{slug}/"), faq_ld(faq_de(t))]},
     }
     prep_blocks = [PREP[prep_i]] if prep_i is not None else []
     prep_blocks.append(PREP[5])
@@ -282,7 +287,7 @@ def micrositio(t):
   <div class="head-center">{chip("Por qué CARDIODUARTE")}<h2>Lo que encuentra en cada visita</h2></div>
   <div class="vgrid">{razones}</div>
 </div></section>
-{faq_sec(FAQ[:4])}
+{faq_sec(faq_de(t))}
 {cita(t)}
 {otros(t)}"""
     return page(body)
@@ -299,7 +304,7 @@ def chequeo():
             org(), doctor_ld(),
             {"@type": "MedicalTest", "name": CHQ, "description": desc, "url": f"{SITE}/{slug}/",
              "relevantSpecialty": "Cardiovascular", "provider": {"@id": f"{SITE}/#clinica"}},
-            crumbs_ld(CHQ, f"{slug}/")]},
+            crumbs_ld(CHQ, f"{slug}/"), faq_ld(faq_de(CHQ))]},
     }
     cards = "".join(
         f'<article class="gcard reveal"><div class="vtop"><span class="num">{i + 1:02d}</span>{ic("star", 18, 1.8)}</div>'
@@ -315,7 +320,7 @@ def chequeo():
   <div class="center">{btn("Solicitar el chequeo", "#cita", "primary", f' data-servicio="{CHQ}"')}</div>
 </div></section>
 {pasos()}
-{faq_sec(FAQ[:4])}
+{faq_sec(faq_de(CHQ))}
 {cita(CHQ, "Agende su chequeo")}
 {otros(CHQ)}"""
     return page(body)
