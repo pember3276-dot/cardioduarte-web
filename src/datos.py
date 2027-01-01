@@ -157,6 +157,7 @@ DOCTORALIA_WIDGET = ""
 # Agenda de HiMed dentro de la web (php/agenda.php en Hostinger). Activar solo cuando
 # himed-config.php esté instalado en Hostinger y los horarios configurados en HiMed Web.
 HIMED_AGENDA = False
+BLOG_ACTIVO = False   # True cuando el panel del blog esté instalado y con la primera entrada publicada (menú, sitemap y robots)
 
 PASOS = [
     ("Reserve o escríbanos", "Elija día y hora en la agenda en línea, o escríbanos por WhatsApp o con el formulario. Cuéntenos qué necesita y si tiene orden médica."),
