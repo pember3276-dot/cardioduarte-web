@@ -347,7 +347,7 @@ def menu_btn():
 
 def mnav():
     return '<nav class="mnav" id="mnav" aria-label="Menú móvil" hidden>' + "".join(
-        f'<a href="{nav_href(h)}">{t}</a>' for h, t in NAV) + '<a href="#cita" class="mnav-cta">Agendar cita</a></nav>'
+        f'<a href="{nav_href(h)}">{t}</a>' for h, t in NAV) + f'<a href="{DOCTORALIA}" class="mnav-cta" target="_blank" rel="noopener">Agendar cita</a></nav>'
 
 
 def tail():
